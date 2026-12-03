@@ -1,0 +1,7 @@
+Image,Mode,Class_ID,Class_Name,Area_%,Mean_Confidence
+images (1).jpg,Single Model (Fold 0),1,Granulation,0.4,0.5093
+images (1).jpg,Single Model (Fold 0),2,Slough,12.65,0.9139
+images (1).jpg,Single Model (Fold 0),3,Dark_Tissue,0.55,0.5622
+images(1).jpg,Single Model (Fold 0),7,Psoriasis,5.03,0.8978
+images.jpg,Single Model (Fold 0),1,Granulation,4.79,0.8585
+images.jpg,Single Model (Fold 0),2,Slough,0.56,0.677

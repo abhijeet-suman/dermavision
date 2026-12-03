@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# datasets for both the models
+model_1/Datasets/
+model_2/Datasets/
+
+# saved models for both the models
+model_1/*.pt
+model_2/*.pt
+model_1/*.pth
+model_2/*.pth
