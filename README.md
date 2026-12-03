@@ -27,7 +27,8 @@ skin/
 ├── src/skin/                                       # Python package entry point
 │   └── __init__.py
 ├── pyproject.toml                                  # Project metadata & dependencies (uv)
-├── requirements.txt                                # Pinned environment dependencies
+├── uv.lock                                         # Locked dependency graph for uv
+├── requirements.txt                                # Exported pinned dependencies
 ├── .python-version                                 # Python 3.11
 └── .gitignore                                      # Excludes .venv and local Datasets directories
 ```
@@ -67,14 +68,27 @@ skin/
 
 ## Setup & Installation
 
-Requires **Python 3.11+**.
+This project uses the **[`uv`](https://docs.astral.sh/uv/) package manager** (`pyproject.toml` + `uv.lock`) and requires **Python 3.11+**.
 
-### Using `uv` (recommended)
+### Install with `uv`
 ```bash
+# Install uv (if not already installed)
+# Windows (PowerShell): irm https://astral.sh/uv/install.ps1 | iex
+# macOS/Linux:          curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Create .venv and install exact dependencies from uv.lock
 uv sync
 ```
 
-### Using `pip`
+Run commands or Jupyter inside the managed environment using `uv run`:
+```bash
+uv run python -m ipykernel install --user --name skin
+uv run jupyter lab
+```
+
+<details>
+<summary>Alternative: using pip</summary>
+
 ```bash
 python -m venv .venv
 # Windows
@@ -84,6 +98,7 @@ source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
+</details>
 
 > **Note:** Datasets (`model_1/Datasets` and `model_2/Datasets`) are excluded via `.gitignore` and must be placed locally (or mounted in Kaggle) before running training notebooks.
 
