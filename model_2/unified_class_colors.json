@@ -1,0 +1,177 @@
+{
+  "description": "Unified class color palette for wound tissue segmentation across all 4 datasets",
+  "note": "All masks are converted to this standard palette. Colors are distinct and perceptually separable.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "Background",
+      "color_rgb": [
+        0,
+        0,
+        0
+      ],
+      "color_hex": "#000000",
+      "datasets": [
+        "ComplexWoundDB",
+        "DFUTissueSegNet",
+        "LUTSeg",
+        "WoundTissue"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Granulation tissue",
+      "color_rgb": [
+        255,
+        0,
+        0
+      ],
+      "color_hex": "#FF0000",
+      "datasets": [
+        "ComplexWoundDB",
+        "DFUTissueSegNet",
+        "LUTSeg",
+        "WoundTissue"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Slough / Fibrin / Fibrinoid",
+      "color_rgb": [
+        255,
+        255,
+        0
+      ],
+      "color_hex": "#FFFF00",
+      "datasets": [
+        "ComplexWoundDB",
+        "DFUTissueSegNet",
+        "LUTSeg",
+        "WoundTissue"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Necrotic tissue",
+      "color_rgb": [
+        64,
+        0,
+        0
+      ],
+      "color_hex": "#400000",
+      "datasets": [
+        "ComplexWoundDB",
+        "LUTSeg",
+        "WoundTissue"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Callus",
+      "color_rgb": [
+        0,
+        128,
+        255
+      ],
+      "color_hex": "#0080FF",
+      "datasets": [
+        "DFUTissueSegNet"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Epithelial tissue",
+      "color_rgb": [
+        0,
+        255,
+        128
+      ],
+      "color_hex": "#00FF80",
+      "datasets": [
+        "LUTSeg"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Maceration",
+      "color_rgb": [
+        0,
+        191,
+        255
+      ],
+      "color_hex": "#00BFFF",
+      "datasets": [
+        "WoundTissue"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Hematoma",
+      "color_rgb": [
+        128,
+        0,
+        128
+      ],
+      "color_hex": "#800080",
+      "datasets": [
+        "ComplexWoundDB"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Bone",
+      "color_rgb": [
+        255,
+        255,
+        200
+      ],
+      "color_hex": "#FFFFC8",
+      "datasets": [
+        "WoundTissue"
+      ]
+    }
+  ],
+  "source_color_mapping": {
+    "ComplexWoundDB": {
+      "note": "JPEG-compressed RGB PNG masks. Colors use nearest-neighbor matching with tolerance.",
+      "original_colors": {
+        "(255,255,255)_White_Non-wound-area": 0,
+        "(255,0,0)_Red_Granulation": 1,
+        "(255,255,0)_Yellow_Fibrinoid": 2,
+        "(0,0,0)_Black_Necrotic": 3,
+        "(163,73,164)_Purple_Hematoma": 7
+      }
+    },
+    "DFUTissueSegNet": {
+      "note": "Palette PNG (mode P). Clean exact colors.",
+      "original_colors": {
+        "(0,0,0)_Black_Background": 0,
+        "(0,255,0)_Green_Granulation": 1,
+        "(255,0,0)_Red_Fibrin": 2,
+        "(0,0,255)_Blue_Callus": 4
+      }
+    },
+    "LUTSeg": {
+      "note": "RGB PNG. Clean exact colors.",
+      "original_colors": {
+        "(0,0,0)_Black_Background": 0,
+        "(0,255,0)_Green_Granulation": 1,
+        "(255,255,0)_Yellow_Slough": 2,
+        "(250,144,49)_Orange_Necrotic": 3,
+        "(255,0,255)_Magenta_Epithelial": 5
+      }
+    },
+    "WoundTissue": {
+      "note": "RGB PNG. Clean exact colors. Blue=Background (not black).",
+      "original_colors": {
+        "(0,0,255)_Blue_Background": 0,
+        "(255,0,0)_Red_Granulation": 1,
+        "(255,255,0)_Yellow_Slough": 2,
+        "(0,0,0)_Black_Necrotic": 3,
+        "(255,255,255)_White_Maceration": 6,
+        "(135,206,235)_SkyBlue_Tendon": -1,
+        "(255,200,124)_Cream_Bone": 8
+      }
+    }
+  }
+}
