@@ -13,6 +13,8 @@ wheels/
 model_1/Datasets/
 model_2/Datasets/
 
+model_2/inference_outputs
+
 # saved models for both the models
 model_1/*.pt
 model_2/*.pt
