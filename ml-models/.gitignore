@@ -1,0 +1,39 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies
+node_modules/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Datasets for both models
+model_1/Datasets/
+model_2/Datasets/
+
+# Model 2 inference outputs
+model_2/inference_outputs/
+
+# Saved models for both models
+model_1/*.pt
+model_2/*.pt
+model_1/*.pth
+model_2/*.pth
+model_1/derma_final/final/*.pt
+model_1/derma_final/final/*.pth

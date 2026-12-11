@@ -1,0 +1,456 @@
+import React, { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bandage,
+  ClipboardPlus,
+  Download,
+  ExternalLink,
+  Leaf,
+  Loader2,
+  MapPin,
+  ShieldAlert,
+  Star,
+} from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { AuthImage } from '../components/AuthImage';
+import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
+import {
+  downloadAuthorizedPdf,
+  fetchConditionKnowledge,
+  generateBackendReport,
+  submitFeedback,
+} from '../services/backendApi';
+import { DiseaseKnowledge } from '../types/dermavision';
+
+export const AssessmentResultsPage: React.FC = () => {
+  const {
+    activeAssessmentResult,
+    setView,
+    openTreatmentForCondition,
+    openRemediesForCondition,
+  } = useApp();
+
+  const [knowledge, setKnowledge] = useState<DiseaseKnowledge | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfStatus, setPdfStatus] = useState<string | null>(null);
+
+  const [rating, setRating] = useState<number>(5);
+  const [comments, setComments] = useState('');
+  const [feedbackSent, setFeedbackSent] = useState(false);
+
+  const result = activeAssessmentResult;
+  const ar = result?.analysis_result;
+
+  useEffect(() => {
+    const queryName = ar?.predicted_condition || result?.concern_category;
+    if (!queryName) return;
+    fetchConditionKnowledge(queryName)
+      .then(setKnowledge)
+      .catch(() => setKnowledge(null));
+  }, [ar?.predicted_condition, result?.concern_category]);
+
+  if (!result) {
+    return (
+      <div className="dv-card p-8 text-center space-y-3">
+        <p className="text-sm text-charcoal-700">No assessment selected.</p>
+        <button type="button" onClick={() => setView('skin-assessment')} className="dv-btn-primary">
+          Start New Assessment
+        </button>
+      </div>
+    );
+  }
+
+  const handleDownloadPdf = async () => {
+    setPdfLoading(true);
+    setPdfStatus(null);
+    try {
+      const rep = await generateBackendReport({ assessment_id: result.id });
+      await downloadAuthorizedPdf(rep.download_url, `${rep.report_uid}_DermaVision_Report.pdf`);
+      setPdfStatus(`Report ${rep.report_uid} downloaded and saved to My Reports.`);
+    } catch (err) {
+      setPdfStatus(err instanceof Error ? err.message : 'PDF generation failed.');
+    } finally {
+      setPdfLoading(false);
+    }
+  };
+
+  const handleSendFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await submitFeedback({
+        assessment_id: result.id,
+        rating,
+        helpful: rating >= 3,
+        comments: comments.trim() || undefined,
+      });
+      setFeedbackSent(true);
+    } catch {
+      // non-critical
+    }
+  };
+
+  const symptomPairs = result.symptoms
+    ? [
+        ['Itching', result.symptoms.itching],
+        ['Pain', result.symptoms.pain],
+        ['Redness / Swelling', result.symptoms.redness_swelling],
+        ['Bleeding / Discharge', result.symptoms.discharge],
+        ['Dry / Flaky / Scaly', result.symptoms.dry_scaly],
+        ['Blisters', result.symptoms.blisters],
+        ['Size Increase', result.symptoms.size_increase],
+        ['Colour Change', result.symptoms.colour_change],
+        ['Recurrent', result.symptoms.recurrent],
+        ['Triggers', result.symptoms.triggers],
+      ].filter(([, v]) => Boolean(v))
+    : [];
+
+  return (
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-charcoal-900">Skin Assessment Summary</h1>
+          <p className="text-xs text-charcoal-500">
+            Assessment #{result.id} · {new Date(result.created_at).toLocaleString()}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setView('dashboard')}
+          className="dv-btn-primary text-xs sm:text-sm"
+        >
+          Go to Personalised Dashboard <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      <MedicalDisclaimer />
+
+      {/* Main Summary Card: Image + Condition + Confidence */}
+      <section className="dv-card p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <div className="md:col-span-4 space-y-2">
+          {result.image_url ? (
+            <AuthImage
+              srcPath={result.image_url}
+              alt="Uploaded skin concern"
+              className="w-full h-56 object-cover rounded-xl border border-warm-200 bg-warm-50"
+            />
+          ) : (
+            <div className="h-48 rounded-xl border border-dashed border-warm-200 bg-warm-50 flex items-center justify-center text-xs text-charcoal-500 p-4 text-center">
+              No photograph submitted for this assessment
+            </div>
+          )}
+          <p className="text-xs text-charcoal-500 text-center">
+            Concern: <strong className="text-charcoal-800">{result.concern_category}</strong>
+          </p>
+        </div>
+
+        <div className="md:col-span-8 space-y-4">
+          {ar?.model_status === 'classified' ? (
+            <>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-tealcare-700">
+                    {ar.predicted_category || 'Predicted Category'}
+                  </span>
+                  <span className="inline-flex items-center rounded-full bg-sage-100 px-2.5 py-0.5 text-[11px] font-semibold text-sage-800">
+                    Possible classification
+                  </span>
+                </div>
+                <h2 className="mt-1 text-2xl font-semibold text-charcoal-900">
+                  Possible Classification: {ar.predicted_condition}
+                </h2>
+                {ar.confidence_score !== null && (
+                  <p className="mt-1 text-sm text-charcoal-600 tabular-nums">
+                    {ar.model_name} Top Score:{' '}
+                    <strong className="text-sage-700">
+                      {(ar.confidence_score * 100).toFixed(1)}%
+                    </strong>{' '}
+                    <span className="text-xs text-charcoal-500">
+                      (relative model score, not a confirmed diagnosis)
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              {ar.alternative_predictions.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-charcoal-700">
+                    Top {ar.alternative_predictions.length} Model Predictions
+                  </p>
+                  {ar.alternative_predictions.map((alt, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-warm-200 bg-warm-50/50 px-3.5 py-2 text-xs space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-charcoal-900">
+                          {idx + 1}. {alt.condition}
+                        </span>
+                        <span className="font-semibold text-sage-700 tabular-nums">
+                          {(alt.confidence * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-warm-200 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-sage-600 transition-all"
+                          style={{ width: `${Math.min(100, Math.max(2, alt.confidence * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : ar?.model_status === 'inconclusive' ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-1.5">
+                <p className="text-sm font-semibold text-amber-900 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-700" />
+                  Inconclusive classification
+                </p>
+                <p className="text-xs text-amber-900 leading-relaxed">{ar.limitations_note}</p>
+              </div>
+
+              {ar.alternative_predictions.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-charcoal-700">
+                    Top {ar.alternative_predictions.length} Candidate Predictions (Below Threshold)
+                  </p>
+                  {ar.alternative_predictions.map((alt, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-warm-200 bg-warm-50/50 px-3.5 py-2 text-xs space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-charcoal-900">
+                          {idx + 1}. {alt.condition}
+                        </span>
+                        <span className="font-semibold text-amber-800 tabular-nums">
+                          {(alt.confidence * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-warm-200 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-amber-500 transition-all"
+                          style={{ width: `${Math.min(100, Math.max(2, alt.confidence * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : ar?.model_status === 'model_unavailable' ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-1.5">
+              <p className="text-sm font-semibold text-amber-900 flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-amber-700" />
+                Skin Classification Model Not Connected
+              </p>
+              <p className="text-xs text-amber-950 leading-relaxed">{ar.limitations_note}</p>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-sage-200 bg-sage-50/70 p-4 space-y-1.5">
+              <p className="text-sm font-semibold text-charcoal-900">
+                Symptom-Only Assessment Recorded
+              </p>
+              <p className="text-xs text-charcoal-700 leading-relaxed">
+                {ar?.limitations_note ||
+                  'No image was uploaded. Review the educational information below or consult a dermatologist.'}
+              </p>
+            </div>
+          )}
+
+          {ar && (
+            <p className="text-xs text-charcoal-500 border-t border-warm-200 pt-3">
+              <strong>Model Limitations:</strong> {ar.limitations_note}
+            </p>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={pdfLoading}
+              onClick={handleDownloadPdf}
+              className="dv-btn-primary text-xs"
+            >
+              {pdfLoading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              Download PDF Report
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                result.concern_category === 'Wound or injury'
+                  ? setView('wound-tracking')
+                  : openTreatmentForCondition(ar?.predicted_condition || result.concern_category)
+              }
+              className="dv-btn-secondary text-xs"
+            >
+              <Bandage className="h-3.5 w-3.5" />
+              Track This Condition
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('find-doctors')}
+              className="dv-btn-outline text-xs"
+            >
+              <MapPin className="h-3.5 w-3.5" /> Find Dermatologists
+            </button>
+          </div>
+
+          {pdfStatus && (
+            <p className="text-xs text-sage-700 font-medium">{pdfStatus}</p>
+          )}
+        </div>
+      </section>
+
+      {/* User-Reported Symptoms */}
+      <section className="dv-card p-6 space-y-3">
+        <h3 className="text-base font-semibold text-charcoal-900">User-Reported Symptoms</h3>
+        <p className="text-xs text-charcoal-500">
+          Affected Location: <strong>{result.body_part || 'Not specified'}</strong> · Duration:{' '}
+          <strong>{result.duration || 'Not specified'}</strong>
+        </p>
+
+        {symptomPairs.length === 0 && !result.symptoms?.other_symptoms ? (
+          <p className="text-xs text-charcoal-500">No optional symptom answers were selected.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {symptomPairs.map(([label, val]) => (
+              <span
+                key={String(label)}
+                className="rounded-xl border border-warm-200 bg-warm-50 px-3 py-1.5 text-xs text-charcoal-800"
+              >
+                <strong>{label}:</strong> {val}
+              </span>
+            ))}
+          </div>
+        )}
+        {result.symptoms?.other_symptoms && (
+          <p className="text-xs text-charcoal-700">
+            <strong>Other Notes:</strong> {result.symptoms.other_symptoms}
+          </p>
+        )}
+      </section>
+
+      {/* Educational Information, Next Steps & When to Consult */}
+      {knowledge && (
+        <section className="dv-card p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-tealcare-700">
+                Educational Care Guidance · {knowledge.category}
+              </span>
+              <h3 className="mt-1 text-lg font-semibold text-charcoal-900">{knowledge.name}</h3>
+            </div>
+            <a
+              href={knowledge.source_url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-tealcare-700 hover:underline"
+            >
+              Source: {knowledge.source_name} <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+
+          <p className="text-sm text-charcoal-700 leading-relaxed">{knowledge.overview}</p>
+
+          {knowledge.is_cancer_or_precancerous && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex items-start gap-3">
+              <ShieldAlert className="h-5 w-5 text-red-700 shrink-0 mt-0.5" />
+              <p className="text-xs sm:text-sm text-red-900">
+                <strong>Recommended Next Step:</strong> This result may require prompt professional
+                evaluation by a dermatologist. Home remedies cannot treat cancerous or precancerous
+                skin lesions.
+              </p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div className="rounded-xl border border-warm-200 bg-warm-50/50 p-4 space-y-1.5">
+              <p className="font-semibold text-charcoal-900">Recommended Next Steps</p>
+              <ul className="list-disc pl-4 space-y-1 text-charcoal-700">
+                {(knowledge.treatment?.basic_skincare ?? []).map((s, idx) => (
+                  <li key={idx}>{s}</li>
+                ))}
+                <li>Share your PDF summary report with a healthcare clinician.</li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-1.5">
+              <p className="font-semibold text-amber-900">When to Consult a Dermatologist</p>
+              <ul className="list-disc pl-4 space-y-1 text-amber-950">
+                {knowledge.warning_signs.map((w, idx) => (
+                  <li key={idx}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => openTreatmentForCondition(knowledge.name)}
+              className="dv-btn-secondary text-xs"
+            >
+              <ClipboardPlus className="h-3.5 w-3.5" /> Full Treatment & Care Guide
+            </button>
+            {!knowledge.is_cancer_or_precancerous && (
+              <button
+                type="button"
+                onClick={() => openRemediesForCondition(knowledge.name)}
+                className="dv-btn-outline text-xs"
+              >
+                <Leaf className="h-3.5 w-3.5" /> Safe Home Care Options
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Optional Feedback */}
+      <section className="dv-card p-5 space-y-3">
+        <h4 className="text-sm font-semibold text-charcoal-900">Assessment Experience Feedback</h4>
+        {feedbackSent ? (
+          <p className="text-xs text-sage-700 font-medium">
+            Thank you — your feedback has been saved.
+          </p>
+        ) : (
+          <form onSubmit={handleSendFeedback} className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setRating(n)}
+                  className="p-1"
+                  aria-label={`Rate ${n} stars`}
+                >
+                  <Star
+                    className={`h-4 w-4 ${
+                      n <= rating ? 'fill-sage-500 text-sage-500' : 'text-warm-200'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={comments}
+              onChange={(e) => setComments(e.target.value)}
+              placeholder="Optional comment about clarity or ease of use..."
+              className="dv-input flex-1 text-xs"
+            />
+            <button type="submit" className="dv-btn-outline text-xs shrink-0">
+              Submit Feedback
+            </button>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+};

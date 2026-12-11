@@ -1,9 +1,0 @@
-Image,Mode,Class_ID,Class_Name,Area_%,Mean_Confidence
-two-wounds-injury-indian-man-leg-feet-closeup-200963619.jpg,Single Model (Fold 0),1,Granulation,0.43,0.5927
-two-wounds-injury-indian-man-leg-feet-closeup-200963619.jpg,Single Model (Fold 0),2,Slough,0.44,0.5359
-two-wounds-injury-indian-man-leg-feet-closeup-200963619.jpg,Single Model (Fold 0),3,Dark_Tissue,0.6,0.691
-two-wounds-injury-indian-man-leg-feet-closeup-200963619.jpg,Single Model (Fold 0),5,Epithelial,0.13,0.597
-images (5).jpg,Single Model (Fold 0),8,Ringworm,2.46,0.8909
-images (4).jpg,Single Model (Fold 0),3,Dark_Tissue,0.02,0.5229
-images (4).jpg,Single Model (Fold 0),6,Maceration,0.59,0.777
-images (4).jpg,Single Model (Fold 0),7,Psoriasis,0.3,0.5567

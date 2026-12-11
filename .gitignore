@@ -1,24 +1,54 @@
-# Python-generated files
+﻿# Environment variables and API keys
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-*.py[oc]
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
 build/
 dist/
-wheels/
-*.egg-info
+*.egg-info/
 
-# Virtual environments
-.venv
+# Frontend
+node_modules/
 
-# datasets for both the models
-model_1/Datasets/
-model_2/Datasets/
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
 
-model_2/inference_outputs
+# ML datasets
+ml-models/model_1/Datasets/
+ml-models/model_2/Datasets/
 
-# saved models for both the models
-model_1/*.pt
-model_2/*.pt
-model_1/*.pth
-model_2/*.pth
-model_1/derma_final/final/*.pt
-model_1/derma_final/final/*.pth
+# Model inference outputs
+ml-models/model_2/inference_outputs/
+
+# Model weights
+ml-models/**/*.pt
+ml-models/**/*.pth
+ml-models/**/*.onnx
+ml-models/**/*.safetensors
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Patient data and generated reports
+backend/storage/
+
+# Generated frontend files
+frontend/tsconfig.tsbuildinfo
+
+# Notebooks intentionally excluded
+ml-models/model_1/fixcaps_scratch_kaggle.ipynb
+ml-models/model_1/predict_int8.ipynb
+
+# Local sample images - review before sharing
+ml-models/model_2/images.jpg
+ml-models/model_2/images(1).jpg
+ml-models/model_2/images (1).jpg

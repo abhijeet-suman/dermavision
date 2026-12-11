@@ -1,113 +1,150 @@
-# Skin Disease Classification & Wound Tissue Segmentation
+# DermaVision — Skin & Wound Health Management Platform
 
-A deep learning repository for **multi-class skin disease classification** (`model_1`) and **multi-class wound & skin tissue segmentation** (`model_2`), featuring multiple experimental architectures, dataset mask unification utilities, and single/ensemble inference with Test-Time Augmentation (TTA).
+**Tagline:** *Your Skin. Your Care. Your Progress.*
+
+DermaVision is a full-stack healthcare web platform built with a React + TypeScript + Tailwind CSS frontend, a modular FastAPI backend, and a 16-table relational database supporting authenticated skin assessments, wound progression tracking, evidence-based care guides, natural remedy safety checks, live clinic lookup, and backend PDF report generation.
 
 ---
 
-## Repository Structure
+## 1. Project Architecture
 
 ```text
-skin/
-├── model_1/                                        # Skin disease classification
-│   ├── fixcaps_scratch_kaggle.ipynb                # FixCaps trained from scratch (Kaggle T4 x2)
-│   ├── skin-classifier-efficientnetv2s.ipynb       # EfficientNetV2-S + FixCaps (DS + CBAM + Capsule), 3-fold CV
-│   └── merged_dataset_label_counts.json            # Label distribution (146 classes, 17,070 images)
-├── model_2/                                        # Wound & skin tissue segmentation
-│   ├── unet_mit_b3_cbam_ds_f5.ipynb                # U-Net (MiT-B3 + CBAM + Deep Supervision), 5-fold CV
-│   ├── skin-segmentation-dinov2-lora (1).ipynb     # DINOv2 + LoRA segmentation experiment
-│   ├── skin-segmentation-hrnet-w48-unet.ipynb      # HRNet-W48 + U-Net segmentation experiment
-│   ├── skin-segmentation-upernet-cnxt.ipynb        # UPerNet + ConvNeXt segmentation experiment
-│   ├── skin-segmentation-predict-single-or-ensemble.ipynb  # Single-fold & multi-fold ensemble TTA inference
-│   ├── history_fold0_unet_mit_b3_cbam_ds_f5.txt    # Fold 0 training log (80 epochs)
-│   ├── best_unet_mit_b3_cbam_ds_fold0.pt           # Best Fold 0 checkpoint
-│   ├── final_unet_mit_b3_cbam_ds_fold0.pt          # Final Fold 0 checkpoint
-│   └── Datasets/                                   # Ignored by git (.gitignore); contains mask conversion tools
-│       ├── convert_masks_unified.py                # Unifies masks across source datasets
-│       └── unified_class_colors.json               # Standard RGB/hex palette & source color mappings
-├── src/skin/                                       # Python package entry point
-│   └── __init__.py
-├── pyproject.toml                                  # Project metadata & dependencies (uv)
-├── uv.lock                                         # Locked dependency graph for uv
-├── requirements.txt                                # Exported pinned dependencies
-├── .python-version                                 # Python 3.11
-└── .gitignore                                      # Excludes .venv and local Datasets directories
+D:\dermavision\
+├── backend\
+│   ├── app\
+│   │   ├── core\          # Config (.env), SQLAlchemy DB setup, bcrypt + JWT security
+│   │   ├── models\        # 16 relational SQLAlchemy ORM tables
+│   │   ├── routers\       # Modular API routers (auth, assessments, wounds, knowledge, doctors, reports)
+│   │   ├── schemas\       # Pydantic validation schemas
+│   │   ├── services\      # DenseNet121 inference, wound segmentation, doctors lookup, ReportLab PDF, knowledge seed
+│   │   └── main.py        # FastAPI entrypoint, CORS, DB init & knowledge seeding, /health
+│   ├── migrations\
+│   │   └── schema.sql     # Explicit SQL DDL for all 16 relational tables
+│   ├── storage\           # Private per-user uploads, wound overlays, generated PDFs (gitignored in prod)
+│   ├── tests\
+│   │   └── test_api.py    # Pytest end-to-end API & cross-user access control suite
+│   ├── .env.example
+│   └── requirements.txt
+│
+└── frontend\
+    ├── src\
+    │   ├── components\    # Layout (sidebar + mobile bottom nav), BodyDiagram, AuthImage, MedicalDisclaimer
+    │   ├── context\       # Authentication & user-journey route guard context
+    │   ├── data\          # Curated clinical database, symptom questionnaire, cache.json
+    │   ├── pages\         # Welcome, Auth, Onboarding, First/Skin Assessment, Results, Dashboard, Wounds, Care, Remedies, Doctors, Reports, Profile
+    │   ├── services\      # Authenticated API client (backendApi.ts)
+    │   └── types\         # Strict TypeScript interfaces
+    ├── .env.example
+    └── package.json
 ```
+
+### Complete User Journey
+1. **Welcome / Landing Page**: Branding, *"Your Skin. Your Care. Your Progress."*, How It Works, Features Overview, Privacy & Medical Disclaimer, Sign Up & Login.
+2. **Registration / Login / Recovery**: Email & phone validation, duplicate prevention, bcrypt password hashing, informed consent required before storing skin images/health records, JWT session management, and password recovery.
+3. **Personal Details Onboarding**: Age / Date of Birth, Area / Locality, City, State, PIN code, and allergy notes.
+4. **Guided First-Time Skin Assessment**: Primary concern selection, skippable general & conditional symptom questions, and optional image upload / camera capture.
+5. **Skin Analysis Results**: Real DenseNet121 endpoint integration (or honest `model_unavailable` / `inconclusive` status when weights are absent or confidence is low — never fabricated predictions), limitations, reported symptoms, educational care, dermatologist red flags, PDF download, and condition tracking.
+6. **Personalised Dashboard & Full Modules**: Real database counts, recent assessments, active wounds, care & natural remedies, nearby doctors/hospitals, and PDF report history.
 
 ---
 
-## Models & Experiments
+## 2. Technologies Used
 
-### 1. `model_1` — Skin Disease Classification
-- **Dataset**: `merged_dataset` containing **17,070 active images** across **146 skin condition classes** (see [`model_1/merged_dataset_label_counts.json`](model_1/merged_dataset_label_counts.json)).
-- **Architectures**:
-  - **FixCaps (from scratch)** ([`fixcaps_scratch_kaggle.ipynb`](model_1/fixcaps_scratch_kaggle.ipynb)): Capsule network pipeline based on *FixCaps: An Improved Capsules Network for Diagnosis of Skin Cancer* (Lan et al., IEEE Access 2022).
-  - **EfficientNetV2-S + FixCaps** ([`skin-classifier-efficientnetv2s.ipynb`](model_1/skin-classifier-efficientnetv2s.ipynb)): Combines a pretrained EfficientNetV2-S multi-scale backbone (`FusedMBConv` + `MBConv`) with Depthwise-Separable convolutions, CBAM attention, and a Capsule head in a 3-fold stratified pipeline with GPU-vectorized augmentations.
-
-### 2. `model_2` — Wound & Skin Tissue Segmentation
-- **Resolution**: `512 × 512` standardized RGB images and `uint8` masks.
-- **9-Class Segmentation Taxonomy** (used in `unet_mit_b3_cbam_ds_f5.ipynb` and inference):
-  | ID | Class | RGB Color |
-  |---:|---|---|
-  | 0 | Background | `(0, 0, 0)` |
-  | 1 | Granulation | `(255, 0, 0)` |
-  | 2 | Slough | `(255, 255, 0)` |
-  | 3 | Dark_Tissue *(Necrotic + Hematoma)* | `(64, 0, 0)` / `(128, 0, 128)` |
-  | 4 | Callus | `(0, 128, 255)` |
-  | 5 | Epithelial | `(0, 255, 128)` |
-  | 6 | Maceration | `(0, 191, 255)` |
-  | 7 | Psoriasis | `(255, 105, 180)` |
-  | 8 | Ringworm | `(0, 206, 209)` |
-- **Architectures Explored**:
-  - **U-Net (MiT-B3 + CBAM + Deep Supervision)** ([`unet_mit_b3_cbam_ds_f5.ipynb`](model_2/unet_mit_b3_cbam_ds_f5.ipynb)): 5-fold CV, 80 epochs, multi-scale TTA (`448`, `512`, `576`). Fold 0 reached a best foreground Dice (`fg_dice`) of **`0.8275`** at epoch 59 (see [`history_fold0_unet_mit_b3_cbam_ds_f5.txt`](model_2/history_fold0_unet_mit_b3_cbam_ds_f5.txt)).
-  - **DINOv2 + LoRA** ([`skin-segmentation-dinov2-lora (1).ipynb`](model_2/skin-segmentation-dinov2-lora%20(1).ipynb))
-  - **HRNet-W48 + U-Net** ([`skin-segmentation-hrnet-w48-unet.ipynb`](model_2/skin-segmentation-hrnet-w48-unet.ipynb))
-  - **UPerNet + ConvNeXt** ([`skin-segmentation-upernet-cnxt.ipynb`](model_2/skin-segmentation-upernet-cnxt.ipynb))
-- **Dataset Unification**: [`model_2/Datasets/convert_masks_unified.py`](model_2/Datasets/convert_masks_unified.py) and [`model_2/Datasets/unified_class_colors.json`](model_2/Datasets/unified_class_colors.json) map heterogeneous mask palettes from **ComplexWoundDB**, **DFUTissueSegNet**, **LUTSeg**, and **WoundTissue** into a unified color schema.
+- **Frontend**: React 18, TypeScript, Vite 6, Tailwind CSS 3.4, Lucide Icons
+- **Backend**: FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.0, ReportLab (PDFs), PyTorch & TorchVision (DenseNet121 & Segmentation hooks), Pillow, HTTPX
+- **Security**: `bcrypt` password hashing, HS256 JWT bearer authentication, owner-checked file/image/PDF endpoints, private user storage directories
+- **Database**: SQLite (zero-config local default) or PostgreSQL / Supabase via `DATABASE_URL`
 
 ---
 
-## Setup & Installation
+## 3. Relational Database Setup (16 Tables)
 
-This project uses the **[`uv`](https://docs.astral.sh/uv/) package manager** (`pyproject.toml` + `uv.lock`) and requires **Python 3.11+**.
+Schema DDL is provided in `backend/migrations/schema.sql` and automatically initialized by SQLAlchemy on backend startup (`init_db_and_seed()`):
 
-### Install with `uv`
-```bash
-# Install uv (if not already installed)
-# Windows (PowerShell): irm https://astral.sh/uv/install.ps1 | iex
-# macOS/Linux:          curl -LsSf https://astral.sh/uv/install.sh | sh
+1. `users`
+2. `user_profiles`
+3. `skin_assessments`
+4. `uploaded_images`
+5. `symptoms`
+6. `analysis_results`
+7. `disease_information`
+8. `treatment_information`
+9. `natural_remedies`
+10. `wound_records`
+11. `wound_images`
+12. `wound_measurements`
+13. `doctors`
+14. `hospitals`
+15. `pdf_reports`
+16. `user_feedback`
 
-# Create .venv and install exact dependencies from uv.lock
-uv sync
-```
-
-Run commands or Jupyter inside the managed environment using `uv run`:
-```bash
-uv run python -m ipykernel install --user --name skin
-uv run jupyter lab
-```
-
-<details>
-<summary>Alternative: using pip</summary>
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Linux/macOS
-source .venv/bin/activate
-
-pip install -r requirements.txt
-```
-</details>
-
-> **Note:** Datasets (`model_1/Datasets` and `model_2/Datasets`) are excluded via `.gitignore` and must be placed locally (or mounted in Kaggle) before running training notebooks.
+For PostgreSQL / Supabase:
+- Set `DATABASE_URL=postgresql+psycopg2://USER:PASSWORD@HOST:5432/dermavision` in `backend/.env`.
+- Enable Row Level Security (RLS) if querying directly from Supabase client SDKs; when using the FastAPI backend, all endpoints enforce `user_id == current_user.id`. Never expose service-role keys or DB passwords in `frontend/.env`.
 
 ---
 
-## Running Segmentation Inference
+## 4. Environment Variables
 
-Open [`model_2/skin-segmentation-predict-single-or-ensemble.ipynb`](model_2/skin-segmentation-predict-single-or-ensemble.ipynb) and configure Cell 3:
-- Set `INFERENCE_MODE` to `"single"` (uses `SINGLE_FOLD_IDX`) or `"ensemble"` (pools `ENSEMBLE_FOLDS` via `"logprob"` or `"prob"`).
-- Point `CHECKPOINT_SEARCH_DIRS` to the directory containing `best_unet_mit_b3_cbam_ds_fold*.pt`.
-- Run all cells to generate 6-pass multi-scale + horizontal-flip TTA predictions and overlay visualizations in `model_2/inference_outputs/`.
+### `backend/.env` (see `backend/.env.example`)
+| Variable | Purpose | Default / Notes |
+|---|---|---|
+| `SECRET_KEY` | JWT signing key | Replace with a strong random secret in production |
+| `DATABASE_URL` | SQLAlchemy connection string | `sqlite:///./dermavision.db` |
+| `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173,http://127.0.0.1:5173` |
+| `DENSENET_WEIGHTS_PATH` | Path to trained DenseNet121 `.pth`/`.pt` checkpoint | Empty = returns honest `model_unavailable` |
+| `DENSENET_CLASS_MAP_PATH` | Path to JSON list/dict mapping output indices to disease names | Optional if embedded in checkpoint |
+| `DENSENET_CONFIDENCE_THRESHOLD` | Minimum softmax score before marking `inconclusive` | `0.45` |
+| `WOUND_SEG_WEIGHTS_PATH` | Path to trained wound segmentation TorchScript / `nn.Module` checkpoint | Empty = saves photos honestly without fake overlays |
+| `GOOGLE_MAPS_API_KEY` | Google Geocoding & Places API key | Optional; falls back to free OpenStreetMap Nominatim + Overpass API |
 
+### `frontend/.env` (see `frontend/.env.example`)
+- `VITE_API_BASE_URL=http://localhost:8000`
+
+---
+
+## 5. How to Run Backend and Frontend
+
+### Start Backend (FastAPI)
+```powershell
+cd D:\dermavision\backend
+python -m pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+Interactive API documentation is available at `http://localhost:8000/docs`.
+
+### Start Frontend (Vite + React)
+```powershell
+cd D:\dermavision\frontend
+npm install
+npm run dev
+```
+Open **`http://localhost:5173/`** in your browser.
+
+---
+
+## 6. Connecting Your AI Models
+
+### Connecting DenseNet121 Classification Model
+1. Place your trained PyTorch DenseNet121 checkpoint (e.g., `densenet121_skin.pth`) and class labels JSON (e.g., `classes.json`: `["Acne", "Actinic Keratosis", "Basal Cell Carcinoma", ...]`) on disk.
+2. Update `backend/.env`:
+   ```env
+   DENSENET_WEIGHTS_PATH=D:\path\to\densenet121_skin.pth
+   DENSENET_CLASS_MAP_PATH=D:\path\to\classes.json
+   DENSENET_CONFIDENCE_THRESHOLD=0.45
+   ```
+3. Restart Uvicorn and verify `/health` shows `"densenet121": { "loaded": true }`.
+
+### Connecting Your Wound Segmentation Model
+1. Export your wound segmentation model as a TorchScript archive (`torch.jit.script` / `trace`, accepting `[1, 3, 256, 256]` RGB tensor in `[0, 1]` and outputting `[1, 1, 256, 256]` logits) or pickled `nn.Module`.
+2. Set `WOUND_SEG_WEIGHTS_PATH=D:\path\to\wound_seg_ts.pt` in `backend/.env`.
+3. Restart Uvicorn. Uploaded wound images will generate real teal contour overlays and pixel/calibrated area records.
+
+---
+
+## 7. Running Automated Tests
+
+```powershell
+cd D:\dermavision
+python -m pytest backend\tests\test_api.py -v
+```
