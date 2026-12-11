@@ -224,6 +224,30 @@ export async function deleteWound(woundId: number) {
   return apiFetch<{ message: string }>(`/api/wounds/${woundId}`, { method: 'DELETE' });
 }
 
+export interface CoinScaleDetectionResult {
+  detected: boolean;
+  coin_type: string;
+  coin_diameter_cm: number;
+  pixels_per_cm: number | null;
+  cx: number | null;
+  cy: number | null;
+  radius_px: number | null;
+  image_width: number;
+  image_height: number;
+  wound_masked: boolean;
+  message: string;
+}
+
+export async function detectWoundScale(file: File, coinType: string) {
+  const fd = new FormData();
+  fd.append('coin_type', coinType);
+  fd.append('file', file);
+  return apiFetch<CoinScaleDetectionResult>('/api/wounds/detect-scale', {
+    method: 'POST',
+    body: fd,
+  });
+}
+
 export async function askKnowledgeAI(query: string, mode: 'treatment' | 'remedies' = 'treatment') {
   return apiFetch<{
     found: boolean;

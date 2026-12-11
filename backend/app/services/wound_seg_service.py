@@ -1,7 +1,9 @@
+import io
 import logging
 from pathlib import Path
 from typing import Dict, List, Optional
 
+import cv2
 import numpy as np
 from PIL import Image
 import segmentation_models_pytorch as smp
@@ -25,6 +27,13 @@ SEGMENTATION_CLASSES = [
     {"id": 7, "name": "Psoriasis", "rgb": (255, 105, 180), "hex": "#FF69B4"},
     {"id": 8, "name": "Ringworm", "rgb": (0, 206, 209), "hex": "#00CED1"},
 ]
+
+COIN_DIAMETERS_CM: Dict[str, float] = {
+    "INR_1": 2.193,
+    "INR_2": 2.50,
+    "INR_5": 2.30,
+    "INR_10": 2.70,
+}
 
 
 class CBAM(nn.Module):
@@ -227,6 +236,137 @@ class WoundSegmentationService:
             "is_calibrated": is_calibrated,
             "calibration_note": calibration_note,
             "segmentation_model_status": "segmented",
+        }
+
+    def detect_coin_scale(self, image_bytes: bytes, coin_type: str = "INR_10") -> Dict[str, object]:
+        """Detect a circular reference coin outside the wound mask and compute px/cm."""
+        coin_key = coin_type.strip().upper()
+        if coin_key not in COIN_DIAMETERS_CM:
+            raise ValueError(f"Unsupported coin_type '{coin_type}'. Expected one of {list(COIN_DIAMETERS_CM)}.")
+        coin_diameter_cm = COIN_DIAMETERS_CM[coin_key]
+
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            orig_rgb = img.convert("RGB")
+            orig_w, orig_h = orig_rgb.size
+
+        # Work on a bounded resolution for consistent Hough parameters
+        max_dim = 1024
+        scale = min(1.0, max_dim / float(max(orig_w, orig_h)))
+        work_w = max(64, int(round(orig_w * scale)))
+        work_h = max(64, int(round(orig_h * scale)))
+        work_rgb = orig_rgb.resize((work_w, work_h), Image.Resampling.BILINEAR) if scale < 1.0 else orig_rgb
+        work_np = np.asarray(work_rgb)
+
+        # Exclude segmented wound pixels if Model 2 is available
+        wound_mask = None
+        wound_masked = False
+        if self._loaded and self._model is not None:
+            tensor = self._transform(orig_rgb).unsqueeze(0).to(self._device)
+            with torch.no_grad():
+                logits = self._model(tensor)
+                pred_512 = torch.argmax(logits, dim=1).squeeze(0).cpu().numpy().astype(np.uint8)
+            fg_512 = (pred_512 > 0).astype(np.uint8)
+            if fg_512.any():
+                fg_work = cv2.resize(fg_512, (work_w, work_h), interpolation=cv2.INTER_NEAREST)
+                kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
+                wound_mask = cv2.dilate(fg_work, kernel, iterations=1) > 0
+                wound_masked = True
+
+        gray = cv2.cvtColor(work_np, cv2.COLOR_RGB2GRAY)
+        blurred = cv2.GaussianBlur(gray, (9, 9), 2.0)
+        hsv = cv2.cvtColor(work_np, cv2.COLOR_RGB2HSV)
+        edges = cv2.Canny(blurred, 50, 140)
+
+        min_r = max(12, int(round(min(work_w, work_h) * 0.025)))
+        max_r = max(min_r + 10, int(round(min(work_w, work_h) * 0.22)))
+        min_dist = max(20, int(round(min(work_w, work_h) * 0.08)))
+
+        best = None
+        best_score = -1.0
+        yy, xx = np.ogrid[:work_h, :work_w]
+
+        for param2 in (38, 24):
+            circles = cv2.HoughCircles(
+                blurred,
+                cv2.HOUGH_GRADIENT,
+                dp=1.2,
+                minDist=min_dist,
+                param1=100,
+                param2=param2,
+                minRadius=min_r,
+                maxRadius=max_r,
+            )
+            if circles is None or len(circles[0]) == 0:
+                continue
+
+            for cx_f, cy_f, r_f in circles[0]:
+                cx, cy, r = float(cx_f), float(cy_f), float(r_f)
+                if cx - r * 0.8 < 0 or cy - r * 0.8 < 0 or cx + r * 0.8 >= work_w or cy + r * 0.8 >= work_h:
+                    continue
+
+                dist_sq = (xx - cx) ** 2 + (yy - cy) ** 2
+                interior = dist_sq <= (r * 0.90) ** 2
+                area_int = int(interior.sum())
+                if area_int == 0:
+                    continue
+
+                overlap_ratio = 0.0
+                if wound_mask is not None:
+                    overlap_ratio = float((interior & wound_mask).sum()) / float(area_int)
+                    if overlap_ratio > 0.65:
+                        continue
+
+                # Rim edge support: fraction of circumference pixels near an edge
+                rim = (dist_sq >= (r * 0.88) ** 2) & (dist_sq <= (r * 1.12) ** 2)
+                rim_edge_score = float(edges[rim].mean() / 255.0) if rim.any() else 0.0
+
+                # Metallic coins tend to have lower saturation than inflamed wound tissue
+                mean_sat = float(hsv[:, :, 1][interior].mean() / 255.0)
+                metallic_bonus = 1.0 - min(mean_sat, 0.85) * 0.6
+
+                score = rim_edge_score * 2.0 + metallic_bonus - overlap_ratio * 2.5
+                if score > best_score:
+                    best_score = score
+                    best = (cx, cy, r)
+
+            if best is not None:
+                break
+
+        if best is None:
+            return {
+                "detected": False,
+                "coin_type": coin_key,
+                "coin_diameter_cm": coin_diameter_cm,
+                "pixels_per_cm": None,
+                "cx": None,
+                "cy": None,
+                "radius_px": None,
+                "image_width": orig_w,
+                "image_height": orig_h,
+                "wound_masked": wound_masked,
+                "message": (
+                    "Could not clearly detect a coin outside the wound region. "
+                    "Ensure the coin is flat beside the wound with even lighting, or use the 2-Point Ruler tool."
+                ),
+            }
+
+        cx_orig = round(best[0] / scale, 2)
+        cy_orig = round(best[1] / scale, 2)
+        r_orig = round(best[2] / scale, 2)
+        px_per_cm = round((2.0 * r_orig) / coin_diameter_cm, 2)
+
+        return {
+            "detected": True,
+            "coin_type": coin_key,
+            "coin_diameter_cm": coin_diameter_cm,
+            "pixels_per_cm": px_per_cm,
+            "cx": cx_orig,
+            "cy": cy_orig,
+            "radius_px": r_orig,
+            "image_width": orig_w,
+            "image_height": orig_h,
+            "wound_masked": wound_masked,
+            "message": f"Detected {coin_key.replace('_', ' ')} coin ({coin_diameter_cm} cm) -> {px_per_cm} px/cm.",
         }
 
 

@@ -12,7 +12,7 @@ from ..core.config import WOUND_UPLOADS_DIR
 from ..core.database import get_db
 from ..core.security import get_current_user
 from ..models.db_models import User, WoundImage, WoundMeasurement, WoundRecord
-from ..schemas.schemas import WoundImageOut, WoundMeasurementOut, WoundRecordOut
+from ..schemas.schemas import CoinScaleDetectionOut, WoundImageOut, WoundMeasurementOut, WoundRecordOut
 from ..services.wound_seg_service import wound_seg_service
 
 router = APIRouter(prefix="/api/wounds", tags=["Wound Tracking & Segmentation"])
@@ -233,6 +233,24 @@ async def add_wound_entry(
     db.commit()
     db.refresh(wound)
     return serialize_wound(wound)
+
+
+@router.post("/detect-scale", response_model=CoinScaleDetectionOut)
+async def detect_coin_scale(
+    coin_type: str = Form("INR_10"),
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+):
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Wound image file is empty.")
+    try:
+        result = wound_seg_service.detect_coin_scale(content, coin_type=coin_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid wound image file.")
+    return CoinScaleDetectionOut(**result)
 
 
 @router.delete("/{wound_id}")
