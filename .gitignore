@@ -20,3 +20,5 @@ model_1/*.pt
 model_2/*.pt
 model_1/*.pth
 model_2/*.pth
+model_1/derma_final/final/*.pt
+model_1/derma_final/final/*.pth
