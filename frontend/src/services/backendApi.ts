@@ -5,6 +5,7 @@ import {
   FacilityItem,
   PdfReportItem,
   SkinAssessmentRecord,
+  SymptomQuestionsResponse,
   WoundRecord,
 } from '../types/dermavision';
 
@@ -202,6 +203,13 @@ export async function fetchConditionKnowledge(name?: string) {
 }
 
 // Wounds
+export async function fetchDiseaseSymptomQuestions(candidateLabels: string[]) {
+  return apiFetch<SymptomQuestionsResponse>('/api/knowledge/symptom-questions', {
+    method: 'POST',
+    body: JSON.stringify({ candidate_labels: candidateLabels.slice(0, 3) }),
+  });
+}
+
 export async function fetchWounds() {
   return apiFetch<WoundRecord[]>('/api/wounds');
 }

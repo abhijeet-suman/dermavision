@@ -82,6 +82,26 @@ export interface AssessmentSymptoms {
   conditional_answers: Record<string, string>;
 }
 
+export interface CandidateAlignment {
+  condition_label: string;
+  role: string;
+  supported: boolean;
+  condition_name?: string | null;
+  alignment_status: string;
+  yes_count: number;
+  no_count: number;
+  ignored_count: number;
+}
+
+export interface ImageSymptomAlignment {
+  alignment_status: 'consistent' | 'mixed' | 'conflicting' | 'insufficient_information';
+  summary: string;
+  primary_supported: boolean;
+  candidates: CandidateAlignment[];
+  medical_warnings: string[];
+  uncertainty_note: string;
+}
+
 export interface SkinAssessmentRecord {
   id: number;
   concern_category: string;
@@ -94,6 +114,7 @@ export interface SkinAssessmentRecord {
   created_at: string;
   symptoms: AssessmentSymptoms | null;
   analysis_result: AnalysisResult | null;
+  alignment?: ImageSymptomAlignment | null;
 }
 
 export interface TissueBreakdownItem {
@@ -242,4 +263,30 @@ export interface DashboardSummary {
   total_reports: number;
   recent_assessments: SkinAssessmentRecord[];
   recent_reports: PdfReportItem[];
+}
+
+export interface DiseaseSymptomQuestionItem {
+  id: string;
+  prompt: string;
+  answer_type: string;
+  options: string[];
+  is_red_flag: boolean;
+}
+
+export interface ConditionSymptomQuestions {
+  condition_slug: string;
+  condition_name: string;
+  matched_labels: string[];
+  warning_signs: string[];
+  questions: DiseaseSymptomQuestionItem[];
+  source_name: string;
+  source_url: string;
+  review_status: string;
+  last_reviewed: string;
+}
+
+export interface SymptomQuestionsResponse {
+  supported_conditions: ConditionSymptomQuestions[];
+  unsupported_labels: string[];
+  has_red_flag_questions: boolean;
 }

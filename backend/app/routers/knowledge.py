@@ -4,7 +4,15 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from ..core.database import get_db
-from ..models.db_models import DiseaseInformation
+from ..core.security import get_current_user
+from ..models.db_models import DiseaseInformation, User
+from ..schemas.schemas import (
+    ConditionSymptomQuestionsOut,
+    SymptomQuestionItem,
+    SymptomQuestionsRequest,
+    SymptomQuestionsResponse,
+)
+from ..services.symptom_knowledge import get_symptom_knowledge_for_label
 
 router = APIRouter(prefix="/api/knowledge", tags=["Treatment & Natural Remedies"])
 
@@ -130,3 +138,56 @@ async def ask_knowledge_ai(
             "retrieved_chunks": [],
         }
     return await rag_service.answer_query(db=db, query=query, mode=mode)
+
+
+@router.post("/symptom-questions", response_model=SymptomQuestionsResponse)
+def get_disease_symptom_questions(
+    payload: SymptomQuestionsRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Return curated symptom questions for up to 3 candidate condition labels."""
+    by_slug: dict[str, dict] = {}
+    unsupported: list[str] = []
+
+    for label in payload.candidate_labels:
+        entry = get_symptom_knowledge_for_label(label)
+        if entry is None:
+            if label not in unsupported:
+                unsupported.append(label)
+            continue
+
+        slug = entry["condition_slug"]
+        if slug not in by_slug:
+            by_slug[slug] = {
+                "entry": entry,
+                "matched_labels": [label],
+            }
+        elif label not in by_slug[slug]["matched_labels"]:
+            by_slug[slug]["matched_labels"].append(label)
+
+    supported_conditions = []
+    has_red_flag = False
+    for item in by_slug.values():
+        entry = item["entry"]
+        questions = [SymptomQuestionItem(**q) for q in entry["questions"]]
+        if any(q.is_red_flag for q in questions):
+            has_red_flag = True
+        supported_conditions.append(
+            ConditionSymptomQuestionsOut(
+                condition_slug=entry["condition_slug"],
+                condition_name=entry["condition_name"],
+                matched_labels=item["matched_labels"],
+                warning_signs=entry["warning_signs"],
+                questions=questions,
+                source_name=entry["source_name"],
+                source_url=entry["source_url"],
+                review_status=entry["review_status"],
+                last_reviewed=entry["last_reviewed"],
+            )
+        )
+
+    return SymptomQuestionsResponse(
+        supported_conditions=supported_conditions,
+        unsupported_labels=unsupported,
+        has_red_flag_questions=has_red_flag,
+    )

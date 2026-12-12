@@ -34,7 +34,6 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 function resolveInitialAuthedView(u: AuthUser): AppView {
   if (!u.profile.onboarding_completed) return 'onboarding';
-  if (!u.profile.first_assessment_completed) return 'first-assessment';
   return 'dashboard';
 }
 

@@ -39,10 +39,6 @@ const AppRouter: React.FC = () => {
     return <ProfileOnboardingPage />;
   }
 
-  if (!user.profile.first_assessment_completed && view !== 'assessment-results') {
-    return <SkinAssessmentPage isFirstTimeFlow />;
-  }
-
   if (view === 'first-assessment') {
     return <SkinAssessmentPage isFirstTimeFlow />;
   }
