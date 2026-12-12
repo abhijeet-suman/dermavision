@@ -1,9 +1,10 @@
-from pathlib import Path
-from typing import List
+from pathlib import Path, PureWindowsPath
+from typing import List, Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = BASE_DIR.parent
 STORAGE_DIR = BASE_DIR / "storage"
 UPLOADS_DIR = STORAGE_DIR / "uploads"
 WOUND_UPLOADS_DIR = STORAGE_DIR / "wounds"
@@ -41,6 +42,18 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> List[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
+    def resolve_path(self, raw_path: str) -> Optional[Path]:
+        """Resolve a configured path relative to PROJECT_ROOT, preserving absolute overrides."""
+        cleaned = (raw_path or "").strip()
+        if not cleaned:
+            return None
+        if PureWindowsPath(cleaned).is_absolute():
+            return Path(PureWindowsPath(cleaned))
+        p = Path(cleaned)
+        if p.is_absolute():
+            return p
+        return (PROJECT_ROOT / p).resolve()
 
 
 settings = Settings()

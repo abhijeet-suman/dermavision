@@ -119,11 +119,10 @@ class WoundSegmentationService:
         self._try_load_model()
 
     def _try_load_model(self) -> None:
-        weights_str = (settings.MODEL_2_WEIGHTS_PATH or "").strip()
-        if not weights_str:
+        weights_path = settings.resolve_path(settings.MODEL_2_WEIGHTS_PATH)
+        if weights_path is None:
             self._load_error = "MODEL_2_WEIGHTS_PATH is not configured in backend/.env."
             return
-        weights_path = Path(weights_str)
         if not weights_path.is_file():
             self._load_error = f"Model 2 checkpoint not found at: {weights_path}"
             return

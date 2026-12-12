@@ -266,6 +266,52 @@ export const AssessmentResultsPage: React.FC = () => {
             </p>
           )}
 
+          {result.alignment && (
+            <div className="rounded-xl border border-warm-200 bg-warm-50/70 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-charcoal-700">
+                  Image &amp; Symptom Alignment
+                </h3>
+                <span className="rounded-full bg-white border border-warm-200 px-2.5 py-0.5 text-[11px] font-semibold text-charcoal-800 capitalize">
+                  {result.alignment.alignment_status.replace(/_/g, ' ')}
+                </span>
+              </div>
+              <p className="text-xs text-charcoal-800">{result.alignment.summary}</p>
+
+              {result.alignment.candidates.length > 0 && (
+                <div className="space-y-1.5">
+                  {result.alignment.candidates.map((c) => (
+                    <div
+                      key={`${c.role}-${c.condition_label}`}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warm-200 bg-white px-3 py-2 text-xs"
+                    >
+                      <span className="font-medium text-charcoal-900">
+                        {c.condition_label}{' '}
+                        <span className="text-[11px] font-normal text-charcoal-500">({c.role})</span>
+                      </span>
+                      <span className="text-[11px] font-medium text-charcoal-700 capitalize">
+                        {c.supported ? c.alignment_status.replace(/_/g, ' ') : 'Unsupported'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {result.alignment.medical_warnings.length > 0 && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 space-y-1">
+                  <p className="text-xs font-semibold text-rose-900">Medical Warnings</p>
+                  <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-rose-900">
+                    {result.alignment.medical_warnings.map((w, i) => (
+                      <li key={i}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <p className="text-[11px] text-charcoal-500">{result.alignment.uncertainty_note}</p>
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="flex flex-wrap gap-2.5 pt-1">
             <button

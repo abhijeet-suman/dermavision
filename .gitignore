@@ -7,6 +7,8 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .venv/
 venv/
 build/
@@ -15,6 +17,7 @@ dist/
 
 # Frontend
 node_modules/
+.vite/
 
 # Local databases
 *.db
@@ -33,10 +36,18 @@ ml-models/**/*.pt
 ml-models/**/*.pth
 ml-models/**/*.onnx
 ml-models/**/*.safetensors
+ml-models/**/*.torchscript
 
-# OS files
+# OS, IDE & local assistant tools
 .DS_Store
 Thumbs.db
+.idea/
+.agents/
+.freebuff/
+*.log
+
+# Local AI agent tooling
+skills-lock.json
 
 # Patient data and generated reports
 backend/storage/

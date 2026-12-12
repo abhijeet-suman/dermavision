@@ -27,9 +27,11 @@ from ..schemas.schemas import (
     AnalysisResultOut,
     AssessmentOut,
     FeedbackCreateRequest,
+    ImageSymptomAlignmentOut,
     PredictionAlternative,
     SymptomOut,
 )
+from ..services.alignment_service import compute_image_symptom_alignment
 from ..services.skin_classifier_service import skin_classifier_service
 
 router = APIRouter(prefix="/api", tags=["Skin Assessments & Model Inference"])
@@ -83,6 +85,17 @@ def serialize_assessment(a: SkinAssessment) -> AssessmentOut:
             requires_urgent_care=ar.requires_urgent_care,
         )
 
+    alignment_out = None
+    if ar:
+        alignment_raw = compute_image_symptom_alignment(
+            model_status=ar.model_status,
+            predicted_condition=ar.predicted_condition,
+            alternative_predictions=[alt.model_dump() for alt in alts],
+            requires_urgent_care=ar.requires_urgent_care,
+            conditional_answers=sym_out.conditional_answers if sym_out else {},
+        )
+        alignment_out = ImageSymptomAlignmentOut(**alignment_raw)
+
     return AssessmentOut(
         id=a.id,
         concern_category=a.concern_category,
@@ -95,6 +108,7 @@ def serialize_assessment(a: SkinAssessment) -> AssessmentOut:
         created_at=a.created_at,
         symptoms=sym_out,
         analysis_result=ar_out,
+        alignment=alignment_out,
     )
 
 
@@ -305,9 +319,9 @@ def update_assessment_symptoms(
     if payload.get("duration") is not None:
         row.duration = str(payload["duration"])
 
-    sym = row.symptoms
+    sym = row.symptom_record
     if sym is None:
-        sym = AssessmentSymptom(assessment_id=row.id)
+        sym = SymptomRecord(assessment_id=row.id)
         db.add(sym)
 
     for field in (

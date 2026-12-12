@@ -16,10 +16,14 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { createAssessment, updateAssessmentSymptoms } from '../services/backendApi';
+import {
+  createAssessment,
+  fetchDiseaseSymptomQuestions,
+  updateAssessmentSymptoms,
+} from '../services/backendApi';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
 import { BODY_PART_OPTIONS, DURATION_OPTIONS } from '../data/symptomQuestionnaire';
-import { SkinAssessmentRecord } from '../types/dermavision';
+import { SkinAssessmentRecord, SymptomQuestionsResponse } from '../types/dermavision';
 
 const CONCERN_CHOICES = [
   'Skin disease or infection',
@@ -28,6 +32,7 @@ const CONCERN_CHOICES = [
   'Pigmentation or spots',
   'Wound or injury',
   'Other skin concern',
+  "I'm not sure — help me identify it",
 ];
 
 const SYMPTOM_QUESTIONS = [
@@ -78,6 +83,11 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
   const [bodyPart, setBodyPart] = useState<string>(BODY_PART_OPTIONS[0]);
   const [duration, setDuration] = useState<string>(DURATION_OPTIONS[1]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [conditionalAnswers, setConditionalAnswers] = useState<Record<string, string>>({});
+  const [candidateQuestions, setCandidateQuestions] = useState<SymptomQuestionsResponse | null>(null);
+  const [questionsLoading, setQuestionsLoading] = useState(false);
+  const [questionsError, setQuestionsError] = useState<string | null>(null);
+  const [lastCandidateLabels, setLastCandidateLabels] = useState<string[]>([]);
   const [otherSymptoms, setOtherSymptoms] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -179,6 +189,26 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
         created.analysis_result?.alternative_predictions?.[0]?.condition ||
         '';
       setSelectedCondition(topCond);
+
+      const candidates: string[] = [];
+      if (created.analysis_result?.predicted_condition) {
+        candidates.push(created.analysis_result.predicted_condition);
+      }
+      for (const alt of created.analysis_result?.alternative_predictions || []) {
+        if (alt.condition && !candidates.includes(alt.condition)) {
+          candidates.push(alt.condition);
+        }
+        if (candidates.length >= 3) break;
+      }
+      setLastCandidateLabels(candidates);
+      setConditionalAnswers({});
+      if (candidates.length > 0) {
+        void loadCandidateQuestions(candidates);
+      } else {
+        setCandidateQuestions(null);
+        setQuestionsError(null);
+      }
+
       if (isFirstTimeFlow) {
         await refreshUser();
       }
@@ -187,6 +217,25 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
       setError(err instanceof Error ? err.message : 'Could not analyse image.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const loadCandidateQuestions = async (labels: string[]) => {
+    if (labels.length === 0) return;
+    setQuestionsLoading(true);
+    setQuestionsError(null);
+    try {
+      const res = await fetchDiseaseSymptomQuestions(labels);
+      setCandidateQuestions(res);
+    } catch (err) {
+      setCandidateQuestions(null);
+      setQuestionsError(
+        err instanceof Error
+          ? err.message
+          : 'Could not load condition-specific symptom questions.',
+      );
+    } finally {
+      setQuestionsLoading(false);
     }
   };
 
@@ -208,6 +257,9 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
         if (val && val !== 'Skip') {
           payload[q.key] = val;
         }
+      }
+      if (Object.keys(conditionalAnswers).length > 0) {
+        payload.conditional_answers = conditionalAnswers;
       }
       const updated = await updateAssessmentSymptoms(assessmentRecord.id, payload);
       setAssessmentRecord(updated);
@@ -508,7 +560,7 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                       <p className="text-xs font-semibold text-charcoal-700">
                         Top {predictions.length} Candidate Predictions
                       </p>
-                      {predictions.map((pred, idx) => (
+                      {predictions.slice(0, 3).map((pred, idx) => (
                         <div
                           key={idx}
                           className="rounded-xl border border-warm-200 bg-warm-50/50 px-3.5 py-2 text-xs space-y-1.5"
@@ -589,6 +641,109 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                 </div>
               </div>
 
+              {questionsLoading && (
+                <div className="rounded-xl border border-warm-200 bg-warm-50 p-4 flex items-center gap-2.5 text-xs text-charcoal-700">
+                  <Loader2 className="h-4 w-4 animate-spin text-sage-600" />
+                  Loading condition-specific symptom questions...
+                </div>
+              )}
+
+              {questionsError && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex items-center justify-between gap-3">
+                  <span>{questionsError} Using general symptom questions below.</span>
+                  <button
+                    type="button"
+                    onClick={() => void loadCandidateQuestions(lastCandidateLabels)}
+                    className="dv-btn-secondary py-1 px-2.5 text-xs shrink-0"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {candidateQuestions && candidateQuestions.supported_conditions.length > 0 && (
+                <div className="space-y-4">
+                  {candidateQuestions.supported_conditions.map((cond) => (
+                    <div
+                      key={cond.condition_slug}
+                      className="rounded-xl border border-sage-200 bg-sage-50/40 p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-semibold text-charcoal-900">
+                            Questions for {cond.condition_name}
+                          </h4>
+                          <p className="text-[11px] text-charcoal-600">
+                            Matched candidate: {cond.matched_labels.join(', ')} • Source: {cond.source_name}
+                          </p>
+                        </div>
+                      </div>
+
+                      {cond.warning_signs.length > 0 && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-2.5 text-[11px] text-amber-900">
+                          <span className="font-semibold">Warning signs to watch for: </span>
+                          {cond.warning_signs.join('; ')}
+                        </div>
+                      )}
+
+                      <div className="space-y-2.5">
+                        {cond.questions.map((q) => (
+                          <div
+                            key={q.id}
+                            className="rounded-lg border border-warm-200 bg-white p-3 space-y-2"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-xs sm:text-sm font-medium text-charcoal-900">
+                                {q.prompt}
+                              </p>
+                              {q.is_red_flag && (
+                                <span className="shrink-0 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                                  Urgent check
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {q.options.map((opt) => {
+                                const selected = conditionalAnswers[q.id] === opt;
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    onClick={() =>
+                                      setConditionalAnswers((prev) => ({
+                                        ...prev,
+                                        [q.id]: opt,
+                                      }))
+                                    }
+                                    className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors ${
+                                      selected
+                                        ? 'bg-sage-600 text-white border-sage-600'
+                                        : 'bg-white text-charcoal-700 border-warm-200 hover:border-sage-300'
+                                    }`}
+                                  >
+                                    {opt}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {candidateQuestions && candidateQuestions.unsupported_labels.length > 0 && (
+                <div className="rounded-xl border border-warm-200 bg-warm-50 p-3 text-xs text-charcoal-700">
+                  Condition-specific curated questions are not yet available for:{' '}
+                  <span className="font-medium">
+                    {candidateQuestions.unsupported_labels.join(', ')}
+                  </span>
+                  . Please complete the general symptom questions below.
+                </div>
+              )}
+
               <div className="space-y-3">
                 {SYMPTOM_QUESTIONS.map((q) => (
                   <div key={q.key} className="rounded-xl border border-warm-200 bg-warm-50/40 p-3.5 space-y-2">
@@ -662,6 +817,58 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                   Select a candidate condition below to explore general care guidance or natural remedies.
                 </p>
               </div>
+
+              {assessmentRecord?.alignment && (
+                <div className="rounded-xl border border-warm-200 bg-warm-50/70 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-charcoal-700">
+                      Image &amp; Symptom Alignment
+                    </h3>
+                    <span className="rounded-full bg-white border border-warm-200 px-2.5 py-0.5 text-[11px] font-semibold text-charcoal-800 capitalize">
+                      {assessmentRecord.alignment.alignment_status.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+                  <p className="text-xs text-charcoal-800">{assessmentRecord.alignment.summary}</p>
+
+                  {assessmentRecord.alignment.candidates.length > 0 && (
+                    <div className="space-y-1.5">
+                      {assessmentRecord.alignment.candidates.map((c) => (
+                        <div
+                          key={`${c.role}-${c.condition_label}`}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warm-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <span className="font-medium text-charcoal-900">
+                            {c.condition_label}{' '}
+                            <span className="text-[11px] font-normal text-charcoal-500">
+                              ({c.role})
+                            </span>
+                          </span>
+                          <span className="text-[11px] font-medium text-charcoal-700 capitalize">
+                            {c.supported
+                              ? c.alignment_status.replace(/_/g, ' ')
+                              : 'Unsupported'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {assessmentRecord.alignment.medical_warnings.length > 0 && (
+                    <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 space-y-1">
+                      <p className="text-xs font-semibold text-rose-900">Medical Warnings</p>
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-rose-900">
+                        {assessmentRecord.alignment.medical_warnings.map((w, i) => (
+                          <li key={i}>{w}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] text-charcoal-500">
+                    {assessmentRecord.alignment.uncertainty_note}
+                  </p>
+                </div>
+              )}
 
               {predictions.length > 0 && (
                 <div className="space-y-2">

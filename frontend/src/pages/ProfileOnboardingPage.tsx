@@ -36,7 +36,7 @@ export const ProfileOnboardingPage: React.FC = () => {
         allergies: allergies.trim(),
       });
       await refreshUser();
-      setView('first-assessment');
+      setView('dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save profile details.');
     } finally {

@@ -84,21 +84,19 @@ class SkinClassifierService:
         self._try_load_model()
 
     def _try_load_model(self) -> None:
-        weights_str = (settings.MODEL_1_WEIGHTS_PATH or "").strip()
-        classes_str = (settings.MODEL_1_CLASSES_PATH or "").strip()
+        weights_path = settings.resolve_path(settings.MODEL_1_WEIGHTS_PATH)
+        classes_path = settings.resolve_path(settings.MODEL_1_CLASSES_PATH)
 
-        if not weights_str:
+        if weights_path is None:
             self._load_error = "MODEL_1_WEIGHTS_PATH is not configured in backend/.env."
             return
-        weights_path = Path(weights_str)
         if not weights_path.is_file():
             self._load_error = f"Model 1 TorchScript checkpoint not found at: {weights_path}"
             return
 
-        if not classes_str:
+        if classes_path is None:
             self._load_error = "MODEL_1_CLASSES_PATH is not configured in backend/.env."
             return
-        classes_path = Path(classes_str)
         if not classes_path.is_file():
             self._load_error = f"Model 1 classes JSON not found at: {classes_path}"
             return
@@ -110,6 +108,12 @@ class SkinClassifierService:
             if not isinstance(classes, list) or not all(isinstance(c, str) and c.strip() for c in classes):
                 self._load_error = f"Invalid class mapping format in {classes_path}."
                 return
+
+            if (
+                torch.backends.quantized.engine == "none"
+                and "qnnpack" in torch.backends.quantized.supported_engines
+            ):
+                torch.backends.quantized.engine = "qnnpack"
 
             model = torch.jit.load(str(weights_path), map_location="cpu")
             model.eval()

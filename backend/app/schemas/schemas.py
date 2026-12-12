@@ -138,6 +138,26 @@ class SymptomOut(BaseModel):
     conditional_answers: Dict[str, Any] = {}
 
 
+class CandidateAlignmentOut(BaseModel):
+    condition_label: str
+    role: str
+    supported: bool
+    condition_name: Optional[str] = None
+    alignment_status: str
+    yes_count: int = 0
+    no_count: int = 0
+    ignored_count: int = 0
+
+
+class ImageSymptomAlignmentOut(BaseModel):
+    alignment_status: str
+    summary: str
+    primary_supported: bool
+    candidates: List[CandidateAlignmentOut] = []
+    medical_warnings: List[str] = []
+    uncertainty_note: str
+
+
 class AssessmentOut(BaseModel):
     id: int
     concern_category: str
@@ -150,6 +170,7 @@ class AssessmentOut(BaseModel):
     created_at: datetime
     symptoms: Optional[SymptomOut] = None
     analysis_result: Optional[AnalysisResultOut] = None
+    alignment: Optional[ImageSymptomAlignmentOut] = None
 
 
 class WoundMeasurementOut(BaseModel):
@@ -223,3 +244,41 @@ class PdfReportOut(BaseModel):
     wound_id: Optional[int] = None
     download_url: str
     created_at: datetime
+
+
+class SymptomQuestionItem(BaseModel):
+    id: str
+    prompt: str
+    answer_type: str
+    options: List[str]
+    is_red_flag: bool
+
+
+class ConditionSymptomQuestionsOut(BaseModel):
+    condition_slug: str
+    condition_name: str
+    matched_labels: List[str]
+    warning_signs: List[str]
+    questions: List[SymptomQuestionItem]
+    source_name: str
+    source_url: str
+    review_status: str
+    last_reviewed: str
+
+
+class SymptomQuestionsRequest(BaseModel):
+    candidate_labels: List[str] = Field(..., min_length=1, max_length=3)
+
+    @field_validator("candidate_labels")
+    @classmethod
+    def validate_labels(cls, v: List[str]) -> List[str]:
+        cleaned = [item.strip() for item in v if isinstance(item, str) and item.strip()]
+        if not cleaned:
+            raise ValueError("At least one non-empty candidate label is required.")
+        return cleaned
+
+
+class SymptomQuestionsResponse(BaseModel):
+    supported_conditions: List[ConditionSymptomQuestionsOut]
+    unsupported_labels: List[str]
+    has_red_flag_questions: bool
