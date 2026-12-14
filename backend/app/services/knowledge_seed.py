@@ -586,6 +586,388 @@ CURATED_CONDITIONS = [
             }
         ],
     },
+    {
+        "slug": "seborrheic-dermatitis",
+        "name": "Seborrheic Dermatitis",
+        "aliases": ["Seborrhoeic Dermatitis", "Dandruff", "Cradle Cap"],
+        "category": "Inflammatory & Papulosquamous Disorders",
+        "overview": "Common chronic inflammatory skin condition affecting oil-rich areas such as the scalp, eyebrows, sides of the nose, and chest, causing flaky scales and mild redness.",
+        "common_symptoms": [
+            "Flaky white or yellowish scales on the scalp, eyebrows, or nasolabial folds",
+            "Mild redness and itching in oil-rich skin areas",
+        ],
+        "warning_signs": [
+            "Widespread redness, oozing, yellow crusting, or signs of secondary infection",
+        ],
+        "when_to_consult": [
+            "Persistent or widespread scaling, hair loss, or lack of improvement with gentle cleansing",
+        ],
+        "is_cancer_or_precancerous": False,
+        "source_name": "DermNet NZ",
+        "source_url": "https://dermnetnz.org/topics/seborrhoeic-dermatitis",
+        "last_reviewed": "2026-12-14",
+        "treatment": {
+            "general_treatment_options": [
+                "Clinicians may recommend medicated anti-dandruff shampoos (e.g., ketoconazole, selenium sulfide, or zinc pyrithione) or short-term topical anti-inflammatory creams.",
+            ],
+            "basic_skincare": [
+                "Cleanse affected areas gently with a mild fragrance-free cleanser and lukewarm water.",
+            ],
+            "things_to_avoid": [
+                "Harsh soaps, alcohol-based hair products, and picking or scratching adherent scales.",
+            ],
+            "when_professional_needed": [
+                "Severe flaking, weeping, or symptoms that do not respond to routine gentle care.",
+            ],
+            "urgent_warnings": [
+                "Spreading warmth, pus, or painful swelling suggesting secondary bacterial infection.",
+            ],
+            "source_name": "DermNet NZ",
+            "source_url": "https://dermnetnz.org/topics/seborrhoeic-dermatitis",
+        },
+        "remedies": [
+            {
+                "remedy_name": "Gentle Cleansing & Conservative Scale Softening",
+                "helps_with": "Loosening surface flakes and reducing mild surface irritation without treating the underlying condition.",
+                "general_usage": "Wash gently with lukewarm water and a mild fragrance-free cleanser; a small amount of plain mineral oil or petrolatum may be used briefly to soften thick scalp scales before washing.",
+                "evidence_level": "Standard Supportive Care (Dermatology Consensus)",
+                "irritation_allergy_risks": "Minimal with fragrance-free products; discontinue if stinging or redness increases.",
+                "who_should_avoid": "Anyone with broken, oozing, or infected skin.",
+                "when_to_seek_medical_attention": "If widespread redness, oozing, yellow crusting, or persistent flares occur.",
+                "is_appropriate": True,
+                "source_name": "DermNet NZ",
+                "source_url": "https://dermnetnz.org/topics/seborrhoeic-dermatitis",
+            }
+        ],
+    },
+    {
+        "slug": "allergic-contact-dermatitis",
+        "name": "Allergic Contact Dermatitis",
+        "aliases": [
+            "Allergic Contact Dermatitis + Contact Dermatitis + Textile Dermatitis",
+            "Contact Dermatitis",
+            "Textile Dermatitis",
+        ],
+        "category": "Inflammatory & Barrier Dermatoses",
+        "overview": "Delayed allergic skin reaction triggered by direct contact with a specific allergen (such as nickel, fragrances, preservatives, or textile dyes).",
+        "common_symptoms": [
+            "Itchy, red, well-demarcated rash at the site of contact",
+            "Dryness, scaling, or small blisters in acute flares",
+        ],
+        "warning_signs": [
+            "Blistering, facial or eyelid swelling, or signs of secondary infection",
+        ],
+        "when_to_consult": [
+            "Persistent or recurrent rashes requiring patch testing to identify the trigger",
+        ],
+        "is_cancer_or_precancerous": False,
+        "source_name": "AAD",
+        "source_url": "https://www.aad.org/public/diseases/eczema/types/contact-dermatitis",
+        "last_reviewed": "2026-12-14",
+        "treatment": {
+            "general_treatment_options": [
+                "Identifying and strictly avoiding the offending allergen is the primary management step; clinicians may prescribe topical corticosteroids for acute flares.",
+            ],
+            "basic_skincare": [
+                "Wash exposed skin gently with lukewarm water and apply a bland, fragrance-free emollient.",
+            ],
+            "things_to_avoid": [
+                "Fragranced lotions, essential oils, and continued contact with suspected triggers.",
+            ],
+            "when_professional_needed": [
+                "Widespread rash, facial involvement, or unclear trigger requiring patch testing.",
+            ],
+            "urgent_warnings": [
+                "Severe blistering, facial/eyelid swelling, or spreading warmth and pus.",
+            ],
+            "source_name": "AAD",
+            "source_url": "https://www.aad.org/public/diseases/eczema/types/contact-dermatitis",
+        },
+        "remedies": [
+            {
+                "remedy_name": "Trigger Avoidance & Cool Damp Compresses",
+                "helps_with": "Calming temporary itching and preventing ongoing allergen exposure.",
+                "general_usage": "Identify and avoid the suspected trigger; apply cool, damp, clean cloths to intact itchy skin and moisturize with plain fragrance-free petrolatum.",
+                "evidence_level": "Standard Supportive Care (AAD)",
+                "irritation_allergy_risks": "Avoid fragranced products and essential oils, which can worsen contact allergy.",
+                "who_should_avoid": "Do not apply occlusive ointments over actively weeping or infected blisters.",
+                "when_to_seek_medical_attention": "If blistering, facial/eyelid swelling, or signs of infection develop.",
+                "is_appropriate": True,
+                "source_name": "AAD",
+                "source_url": "https://www.aad.org/public/diseases/eczema/types/contact-dermatitis",
+            }
+        ],
+    },
+    {
+        "slug": "xerosis",
+        "name": "Xerosis",
+        "aliases": ["Dry Skin", "Xerosis Cutis"],
+        "category": "Inflammatory & Barrier Dermatoses",
+        "overview": "Common skin barrier dryness characterized by rough, flaky, or tight-feeling skin, often worsened by cold weather, low humidity, or hot bathing.",
+        "common_symptoms": [
+            "Dry, rough, flaky, or mildly itchy skin",
+            "Fine surface scaling on lower legs, arms, or hands",
+        ],
+        "warning_signs": [
+            "Deep painful cracks, bleeding, or spreading redness",
+        ],
+        "when_to_consult": [
+            "Persistent dryness that cracks, bleeds, or does not improve with regular moisturization",
+        ],
+        "is_cancer_or_precancerous": False,
+        "source_name": "AAD",
+        "source_url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+        "last_reviewed": "2026-12-14",
+        "treatment": {
+            "general_treatment_options": [
+                "Consistent barrier hydration with bland, fragrance-free creams or ointments.",
+            ],
+            "basic_skincare": [
+                "Use lukewarm water for brief showers and apply a thick fragrance-free moisturizer.",
+            ],
+            "things_to_avoid": [
+                "Hot water, harsh deodorant soaps, and fragranced skin products.",
+            ],
+            "when_professional_needed": [
+                "Skin that cracks, bleeds, or shows signs of eczema or infection.",
+            ],
+            "urgent_warnings": [
+                "Spreading redness, warmth, or pus around cracked skin.",
+            ],
+            "source_name": "AAD",
+            "source_url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+        },
+        "remedies": [
+            {
+                "remedy_name": "Lukewarm Bathing & Fragrance-Free Moisturization",
+                "helps_with": "Supporting the skin barrier and relieving mild surface dryness and flaking.",
+                "general_usage": "Bathe briefly in lukewarm (not hot) water, pat dry gently, and apply a thick fragrance-free cream or petrolatum ointment.",
+                "evidence_level": "Strong Clinical Support (AAD)",
+                "irritation_allergy_risks": "Minimal with plain fragrance-free ointments or creams.",
+                "who_should_avoid": "Avoid applying thick ointments over actively infected or oozing skin.",
+                "when_to_seek_medical_attention": "If deep painful cracks, bleeding, or signs of infection appear.",
+                "is_appropriate": True,
+                "source_name": "AAD",
+                "source_url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+            }
+        ],
+    },
+    {
+        "slug": "keratosis-pilaris",
+        "name": "Keratosis Pilaris",
+        "aliases": ["Chicken Skin"],
+        "category": "Follicular & Keratinization Disorders",
+        "overview": "Harmless, common follicular condition causing small, rough, dry bumps, typically on the upper arms, thighs, or cheeks.",
+        "common_symptoms": [
+            "Small, rough, painless bumps around hair follicles",
+            "Mild surrounding dryness or redness",
+        ],
+        "warning_signs": [
+            "Painful, pus-filled, or rapidly spreading inflamed bumps",
+        ],
+        "when_to_consult": [
+            "If bumps become painful, infected, or cosmetically bothersome despite gentle care",
+        ],
+        "is_cancer_or_precancerous": False,
+        "source_name": "NHS",
+        "source_url": "https://www.nhs.uk/conditions/keratosis-pilaris/",
+        "last_reviewed": "2026-12-14",
+        "treatment": {
+            "general_treatment_options": [
+                "Gentle daily moisturizing; clinicians may suggest mild keratolytic lotions if needed.",
+            ],
+            "basic_skincare": [
+                "Use lukewarm water, mild soap-free cleansers, and regular fragrance-free moisturizers.",
+            ],
+            "things_to_avoid": [
+                "Abrasive scrubbing, harsh exfoliants, and picking or squeezing bumps.",
+            ],
+            "when_professional_needed": [
+                "Persistent inflammation or uncertainty about the diagnosis.",
+            ],
+            "urgent_warnings": [
+                "Painful swelling, warmth, or pus indicating secondary infection.",
+            ],
+            "source_name": "NHS",
+            "source_url": "https://www.nhs.uk/conditions/keratosis-pilaris/",
+        },
+        "remedies": [
+            {
+                "remedy_name": "Gentle Cleansing & Bland Moisturizing",
+                "helps_with": "Softening dry skin around hair follicles without curing the underlying tendency.",
+                "general_usage": "Wash gently with lukewarm water and a mild cleanser, then apply a bland fragrance-free moisturizer regularly; avoid scrubbing or picking.",
+                "evidence_level": "Standard Supportive Care (NHS)",
+                "irritation_allergy_risks": "Minimal with fragrance-free moisturizers; abrasive scrubbing increases irritation.",
+                "who_should_avoid": "Anyone with broken or infected skin in the area.",
+                "when_to_seek_medical_attention": "If redness, pain, or pus-filled bumps develop.",
+                "is_appropriate": True,
+                "source_name": "NHS",
+                "source_url": "https://www.nhs.uk/conditions/keratosis-pilaris/",
+            }
+        ],
+    },
+    {
+        "slug": "urticaria",
+        "name": "Urticaria",
+        "aliases": ["Hives", "Acute Urticaria"],
+        "category": "Inflammatory & Allergic Skin Conditions",
+        "overview": "Raised, itchy welts (wheals) on the skin that often appear and fade within hours, commonly triggered by allergens, heat, stress, or infections.",
+        "common_symptoms": [
+            "Itchy, raised pink or red welts that blanch when pressed",
+            "Individual welts that change shape or resolve within 24 hours",
+        ],
+        "warning_signs": [
+            "Difficulty breathing, swelling of the lips, tongue, or throat, dizziness, or fainting (possible anaphylaxis — seek emergency care immediately)",
+        ],
+        "when_to_consult": [
+            "Hives lasting longer than 6 weeks, or any hives accompanied by systemic symptoms",
+        ],
+        "is_cancer_or_precancerous": False,
+        "source_name": "NHS",
+        "source_url": "https://www.nhs.uk/conditions/hives/",
+        "last_reviewed": "2026-12-14",
+        "treatment": {
+            "general_treatment_options": [
+                "Avoiding known triggers and using clinician-recommended non-drowsy antihistamines for symptom relief.",
+            ],
+            "basic_skincare": [
+                "Keep skin cool, wear loose cotton clothing, and avoid hot baths.",
+            ],
+            "things_to_avoid": [
+                "Scratching, tight clothing, alcohol, and overheating.",
+            ],
+            "when_professional_needed": [
+                "Recurrent or chronic hives lasting more than 6 weeks.",
+            ],
+            "urgent_warnings": [
+                "Breathing difficulty, throat or tongue swelling, or dizziness requires immediate emergency medical care.",
+            ],
+            "source_name": "NHS",
+            "source_url": "https://www.nhs.uk/conditions/hives/",
+        },
+        "remedies": [
+            {
+                "remedy_name": "Cool Compresses & Loose Cotton Clothing (Mild Uncomplicated Hives Only)",
+                "helps_with": "Temporarily soothing mild itching and avoiding heat/friction triggers; does not treat severe allergic reactions.",
+                "general_usage": "For mild, uncomplicated hives without systemic symptoms, apply a cool damp cloth and wear loose cotton clothing while avoiding known triggers.",
+                "evidence_level": "Standard Supportive Care (NHS)",
+                "irritation_allergy_risks": "Minimal; do not use ice directly on skin.",
+                "who_should_avoid": "Anyone with breathing difficulty, lip/tongue/throat swelling, or dizziness must seek emergency care immediately rather than using home care.",
+                "when_to_seek_medical_attention": "Seek emergency care immediately for breathing difficulty, throat/tongue swelling, or dizziness; consult a clinician if hives persist.",
+                "is_appropriate": True,
+                "source_name": "NHS",
+                "source_url": "https://www.nhs.uk/conditions/hives/",
+            }
+        ],
+    },
+    {
+        "slug": "insect-bite-reaction",
+        "name": "Insect Bite Reaction",
+        "aliases": ["Insect Bite", "Bug Bite", "Insect Sting"],
+        "category": "Inflammatory & Environmental Skin Reactions",
+        "overview": "Localized redness, mild swelling, and itching following an uncomplicated insect bite or sting.",
+        "common_symptoms": [
+            "Small, raised, itchy red bump at the bite site",
+            "Mild localized swelling that improves over a few days",
+        ],
+        "warning_signs": [
+            "Spreading redness, increasing pain, pus, fever, or severe allergic reaction (breathing difficulty, facial/throat swelling, dizziness)",
+        ],
+        "when_to_consult": [
+            "If redness spreads, pain worsens, pus/fever develops, or any signs of severe allergic reaction appear",
+        ],
+        "is_cancer_or_precancerous": False,
+        "source_name": "NHS",
+        "source_url": "https://www.nhs.uk/conditions/insect-bites-and-stings/",
+        "last_reviewed": "2026-12-14",
+        "treatment": {
+            "general_treatment_options": [
+                "Uncomplicated bites are typically managed with cool compresses and clinician- or pharmacist-recommended antihistamines or mild topical creams.",
+            ],
+            "basic_skincare": [
+                "Wash the area gently with soap and water and apply a cool damp cloth.",
+            ],
+            "things_to_avoid": [
+                "Scratching (increases infection risk) and unverified home mixtures.",
+            ],
+            "when_professional_needed": [
+                "Spreading redness, pus, fever, or persistent swelling.",
+            ],
+            "urgent_warnings": [
+                "Difficulty breathing, swelling of the face/mouth/throat, or dizziness requires immediate emergency medical care.",
+            ],
+            "source_name": "NHS",
+            "source_url": "https://www.nhs.uk/conditions/insect-bites-and-stings/",
+        },
+        "remedies": [
+            {
+                "remedy_name": "Gentle Cleansing & Cool Compress (Uncomplicated Bites Only)",
+                "helps_with": "Temporarily easing mild localized itching and swelling.",
+                "general_usage": "Wash the bite gently with soap and water and apply a cool, damp cloth or wrapped ice pack for short periods; avoid scratching.",
+                "evidence_level": "Standard Supportive Care (NHS)",
+                "irritation_allergy_risks": "Do not place ice directly on bare skin.",
+                "who_should_avoid": "Anyone with spreading redness, pus, fever, or signs of severe allergic reaction must seek medical or emergency care immediately.",
+                "when_to_seek_medical_attention": "If redness spreads, pain/pus/fever develops, or breathing difficulty or facial/throat swelling occurs.",
+                "is_appropriate": True,
+                "source_name": "NHS",
+                "source_url": "https://www.nhs.uk/conditions/insect-bites-and-stings/",
+            }
+        ],
+    },
+    {
+        "slug": "pityriasis-rosea",
+        "name": "Pityriasis Rosea",
+        "aliases": ["Pityriasis Rosea"],
+        "category": "Inflammatory & Papulosquamous Disorders",
+        "overview": "Common, self-limiting rash that often begins with a larger oval 'herald patch' followed by smaller scaly patches on the trunk; it typically resolves on its own over several weeks.",
+        "common_symptoms": [
+            "Oval scaly patches on the chest, back, or abdomen",
+            "Mild to moderate itching",
+        ],
+        "warning_signs": [
+            "Severe itching, rash lasting longer than 3 months, or involvement of palms/soles (requires medical evaluation to confirm diagnosis)",
+        ],
+        "when_to_consult": [
+            "If the diagnosis is uncertain, symptoms are severe, or the rash persists or worsens",
+        ],
+        "is_cancer_or_precancerous": False,
+        "source_name": "NHS",
+        "source_url": "https://www.nhs.uk/conditions/pityriasis-rosea/",
+        "last_reviewed": "2026-12-14",
+        "treatment": {
+            "general_treatment_options": [
+                "Because pityriasis rosea commonly resolves on its own, care focuses on symptom relief with bland emollients or clinician-recommended anti-itch treatments.",
+            ],
+            "basic_skincare": [
+                "Use lukewarm water, soap-free cleansers, and plain fragrance-free moisturizers.",
+            ],
+            "things_to_avoid": [
+                "Hot baths, fragranced soaps, and scratching.",
+            ],
+            "when_professional_needed": [
+                "Uncertain diagnosis, severe itching, or rash persisting beyond 3 months.",
+            ],
+            "urgent_warnings": [
+                "High fever, blistering, or widespread painful rash.",
+            ],
+            "source_name": "NHS",
+            "source_url": "https://www.nhs.uk/conditions/pityriasis-rosea/",
+        },
+        "remedies": [
+            {
+                "remedy_name": "Lukewarm Bathing & Fragrance-Free Emollient",
+                "helps_with": "Soothing mild itching while the rash resolves on its own; supportive care does not cure the condition.",
+                "general_usage": "Bathe in lukewarm water using a mild soap-free cleanser and apply a plain fragrance-free moisturizer regularly.",
+                "evidence_level": "Standard Supportive Care (NHS)",
+                "irritation_allergy_risks": "Minimal with fragrance-free emollients; hot water can worsen itching.",
+                "who_should_avoid": "Anyone with broken, blistered, or infected skin.",
+                "when_to_seek_medical_attention": "If diagnosis is uncertain, itching is severe, or the rash persists or worsens.",
+                "is_appropriate": True,
+                "source_name": "NHS",
+                "source_url": "https://www.nhs.uk/conditions/pityriasis-rosea/",
+            }
+        ],
+    },
 ]
 
 

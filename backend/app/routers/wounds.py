@@ -1,11 +1,12 @@
 import json
+import logging
 import uuid
 from pathlib import Path
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from sqlalchemy.orm import Session
 
 from ..core.config import WOUND_UPLOADS_DIR
@@ -16,6 +17,7 @@ from ..schemas.schemas import WoundImageOut, WoundMeasurementOut, WoundRecordOut
 from ..services.wound_seg_service import wound_seg_service
 
 router = APIRouter(prefix="/api/wounds", tags=["Wound Tracking & Segmentation"])
+logger = logging.getLogger("dermavision.wounds")
 
 
 def serialize_wound(w: WoundRecord) -> WoundRecordOut:
@@ -101,7 +103,23 @@ async def _save_wound_entry(
         raise HTTPException(status_code=400, detail="Invalid wound image file.")
 
     overlay_path = user_dir / f"wound_{wound.id}_{uid}_overlay.png"
-    seg = wound_seg_service.segment_and_measure(img_path, overlay_path, pixels_per_cm)
+    try:
+        seg = wound_seg_service.segment_and_measure(img_path, overlay_path, pixels_per_cm)
+    except (RuntimeError, ValueError, OSError, UnidentifiedImageError):
+        logger.exception("Wound segmentation failed")
+        overlay_path.unlink(missing_ok=True)
+        seg = {
+            "overlay_path": None,
+            "area_cm2": None,
+            "area_pixels": None,
+            "mask_coverage_pct": None,
+            "tissue_breakdown": [],
+            "is_calibrated": False,
+            "calibration_note": (
+                "Wound segmentation failed; original photograph saved safely without simulated overlay."
+            ),
+            "segmentation_model_status": "segmentation_failed",
+        }
 
     wi = WoundImage(
         wound_id=wound.id,
@@ -255,6 +273,47 @@ def delete_wound(
     db.delete(wound)
     db.commit()
     return {"message": "Wound record and images deleted."}
+
+
+@router.delete("/{wound_id}/entries/{wound_image_id}", response_model=WoundRecordOut)
+def delete_wound_entry(
+    wound_id: int,
+    wound_image_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    wound = (
+        db.query(WoundRecord)
+        .filter(WoundRecord.id == wound_id, WoundRecord.user_id == current_user.id)
+        .first()
+    )
+    if not wound:
+        raise HTTPException(status_code=404, detail="Wound record not found.")
+
+    wi = (
+        db.query(WoundImage)
+        .filter(
+            WoundImage.id == wound_image_id,
+            WoundImage.wound_id == wound.id,
+            WoundImage.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not wi:
+        raise HTTPException(status_code=404, detail="Wound photograph not found.")
+
+    img_path = Path(wi.image_path)
+    overlay_path = Path(wi.overlay_path) if wi.overlay_path else None
+
+    db.delete(wi)
+    db.commit()
+
+    img_path.unlink(missing_ok=True)
+    if overlay_path is not None:
+        overlay_path.unlink(missing_ok=True)
+
+    db.refresh(wound)
+    return serialize_wound(wound)
 
 
 @router.get("/image/{wound_image_id}")

@@ -19,6 +19,136 @@ from sqlalchemy.orm import Session
 
 from ..core.config import settings
 from ..models.db_models import DiseaseInformation
+from .skin_classifier_service import URGENT_PATTERNS
+
+CRITICAL_SAFETY_CONDITIONS: List[Dict[str, Any]] = [
+    {
+        "name": "Cellulitis",
+        "aliases": ["cellulitis"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate for Cellulitis. "
+            "Bacterial skin infections require prompt evaluation by a healthcare professional."
+        ),
+    },
+    {
+        "name": "Herpes Zoster (Shingles)",
+        "aliases": ["herpes zoster", "shingles", "varicella zoster", "herpes zoster (shingles) + varicella zoster"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for Herpes Zoster (Shingles). "
+            "Prompt medical evaluation is recommended."
+        ),
+    },
+    {
+        "name": "Kaposi Sarcoma",
+        "aliases": ["kaposi sarcoma"],
+        "safety_level": "cancer_or_precancerous",
+        "message": (
+            "Home or natural remedies are NOT appropriate for Kaposi Sarcoma. "
+            "Prompt evaluation by a qualified dermatologist or oncologist is required."
+        ),
+    },
+    {
+        "name": "Mycosis Fungoides",
+        "aliases": ["mycosis fungoides"],
+        "safety_level": "cancer_or_precancerous",
+        "message": (
+            "Home or natural remedies are NOT appropriate for Mycosis Fungoides. "
+            "Prompt evaluation by a qualified dermatologist is required."
+        ),
+    },
+    {
+        "name": "Pemphigus vulgaris",
+        "aliases": ["pemphigus vulgaris", "pemphigus"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate for Pemphigus vulgaris. "
+            "Autoimmune blistering conditions require prompt professional medical care."
+        ),
+    },
+    {
+        "name": "Diabetic Wounds",
+        "aliases": ["diabetic wounds", "diabetic ulcer", "diabetic foot ulcer"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate for Diabetic Wounds. "
+            "Please seek prompt professional wound care evaluation."
+        ),
+    },
+    {
+        "name": "Pressure Wounds",
+        "aliases": ["pressure wounds", "pressure ulcer", "bedsore"],
+        "safety_level": "professional_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate for Pressure Wounds. "
+            "Professional medical wound assessment is recommended."
+        ),
+    },
+    {
+        "name": "Venous / Surgical Wounds & Burns",
+        "aliases": ["venous wounds", "surgical wounds", "burns"],
+        "safety_level": "professional_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for open, surgical, or burn wounds. "
+            "Please seek professional medical evaluation."
+        ),
+    },
+    {
+        "name": "Impetigo",
+        "aliases": ["impetigo"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for Impetigo. "
+            "Contagious bacterial skin infections require prompt medical evaluation."
+        ),
+    },
+    {
+        "name": "Scabies",
+        "aliases": ["scabies", "nodular scabies", "scabies infected", "pustular scabies"],
+        "safety_level": "professional_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for Scabies. "
+            "A clinician-prescribed antiparasitic treatment is required."
+        ),
+    },
+    {
+        "name": "Chickenpox",
+        "aliases": ["chickenpox", "varicella", "chickenpox + varicella zoster"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for Chickenpox (Varicella). "
+            "Consult a healthcare professional, especially if fever, secondary infection, or breathing symptoms occur."
+        ),
+    },
+    {
+        "name": "Lupus Erythematosus",
+        "aliases": ["lupus erythematosus", "discoid lupus erythematosus", "lupus"],
+        "safety_level": "professional_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for Lupus Erythematosus. "
+            "Autoimmune skin conditions require professional medical evaluation."
+        ),
+    },
+    {
+        "name": "Dermatomyositis",
+        "aliases": ["dermatomyositis"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for Dermatomyositis. "
+            "Prompt evaluation by a qualified physician or dermatologist is required."
+        ),
+    },
+    {
+        "name": "Erythema Multiforme",
+        "aliases": ["erythema multiforme"],
+        "safety_level": "prompt_medical_evaluation",
+        "message": (
+            "Home or natural remedies are NOT appropriate as treatment for Erythema Multiforme. "
+            "Prompt medical evaluation is recommended, especially if mucosal or systemic symptoms occur."
+        ),
+    },
+]
 
 SYSTEM_SAFETY_PROMPT = (
     "You are a medical information assistant for DermaVision. "
@@ -157,12 +287,71 @@ class GroundedRAGService:
         scored.sort(key=lambda x: x[0], reverse=True)
         return [item[1] for item in scored[:top_k]]
 
+    def _find_critical_condition(self, db: Session, query: str) -> Optional[Dict[str, Any]]:
+        q_low = (query or "").strip().lower()
+        if not q_low:
+            return None
+        critical_rows = (
+            db.query(DiseaseInformation)
+            .filter(DiseaseInformation.is_cancer_or_precancerous.is_(True))
+            .all()
+        )
+        for d in critical_rows:
+            aliases = json.loads(d.aliases_json or "[]")
+            candidates = [d.name.lower(), d.slug.lower(), *[str(a).lower() for a in aliases]]
+            if any(c and c in q_low for c in candidates):
+                return {
+                    "name": d.name,
+                    "source_name": d.source_name,
+                    "source_url": d.source_url,
+                    "last_reviewed": d.last_reviewed,
+                }
+        for entry in CRITICAL_SAFETY_CONDITIONS:
+            if any(alias in q_low for alias in entry["aliases"]):
+                return {
+                    "name": entry["name"],
+                    "safety_level": entry["safety_level"],
+                    "message": entry["message"],
+                    "source_name": None,
+                    "source_url": None,
+                    "last_reviewed": None,
+                }
+        for pat in URGENT_PATTERNS:
+            if pat in q_low:
+                return {"name": query.strip(), "source_name": None, "source_url": None, "last_reviewed": None}
+        return None
+
     async def answer_query(
         self,
         db: Session,
         query: str,
         mode: str = "treatment",
     ) -> Dict[str, Any]:
+        if mode == "remedies":
+            critical = self._find_critical_condition(db, query)
+            if critical is not None:
+                citations = []
+                if critical.get("source_url"):
+                    citations.append({
+                        "title": f"{critical['name']} – Medical Evaluation Required",
+                        "source_name": critical["source_name"],
+                        "source_url": critical["source_url"],
+                        "last_reviewed": critical.get("last_reviewed"),
+                    })
+                return {
+                    "found": True,
+                    "llm_configured": self.llm_configured,
+                    "safety_blocked": True,
+                    "safety_level": critical.get("safety_level", "prompt_medical_evaluation"),
+                    "answer": critical.get("message") or (
+                        f"Home or natural remedies are NOT appropriate for {critical['name']}. "
+                        "This condition requires prompt evaluation by a qualified dermatologist or "
+                        "healthcare professional. Please do not attempt self-treatment."
+                    ),
+                    "citations": citations,
+                    "retrieved_chunks": [],
+                }
+
         cat_filter = "natural_remedies" if mode == "remedies" else None
         chunks = self.retrieve(db, query=query, category_filter=cat_filter, top_k=5)
         if not chunks and cat_filter:

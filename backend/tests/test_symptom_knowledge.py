@@ -242,6 +242,172 @@ def test_qnnpack_engine_selection_logic():
     assert q_no_qnnpack.engine == "none"
 
 
+def test_rag_remedies_safety_guard():
+    import asyncio
+    import os
+    from unittest.mock import patch
+
+    test_db = BACKEND_ROOT / "test_rag_safety.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+
+    from app.core.database import Base, engine, SessionLocal
+    from app.main import init_db_and_seed
+    from app.services.rag_service import rag_service
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+
+    try:
+        with SessionLocal() as db:
+            # 1. Critical condition in remedies mode is blocked BEFORE retrieve()
+            with patch.object(rag_service, "retrieve", side_effect=AssertionError("Should not retrieve")):
+                res_mel = asyncio.run(rag_service.answer_query(db, "Melanoma home remedies", mode="remedies"))
+            assert res_mel.get("safety_blocked") is True
+            assert "NOT appropriate" in res_mel["answer"]
+            assert res_mel["retrieved_chunks"] == []
+
+            # 2. Newly protected Category B conditions (without DB records) & aliases are blocked
+            for term in (
+                "Cellulitis",
+                "Herpes Zoster",
+                "Shingles",
+                "Kaposi Sarcoma",
+                "Mycosis Fungoides",
+                "Pemphigus vulgaris",
+                "Diabetic Wounds",
+                "Pressure Wounds",
+                "Impetigo",
+                "Scabies",
+                "Nodular Scabies",
+                "Chickenpox",
+                "Varicella",
+                "Lupus Erythematosus",
+                "Discoid Lupus Erythematosus",
+                "Dermatomyositis",
+                "Erythema Multiforme",
+            ):
+                with patch.object(rag_service, "retrieve", side_effect=AssertionError("Should not retrieve")):
+                    r = asyncio.run(rag_service.answer_query(db, term, mode="remedies"))
+                assert r.get("safety_blocked") is True, f"Expected safety_blocked for {term}"
+                assert r["retrieved_chunks"] == []
+
+            # 3. Non-critical condition in remedies mode works normally
+            res_ecz = asyncio.run(rag_service.answer_query(db, "Eczema", mode="remedies"))
+            assert res_ecz.get("safety_blocked") is not True
+            assert res_ecz["found"] is True
+
+            # 4. Treatment mode is unaffected
+            res_trt = asyncio.run(rag_service.answer_query(db, "Melanoma", mode="treatment"))
+            assert res_trt.get("safety_blocked") is not True
+            assert res_trt["found"] is True
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if test_db.exists():
+            test_db.unlink()
+
+
+def test_phase3c_seeded_remedies_and_idempotency():
+    import os
+    from fastapi.testclient import TestClient
+
+    test_db = BACKEND_ROOT / "test_phase3c.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+
+    from app.core.database import Base, engine, SessionLocal
+    from app.main import app, init_db_and_seed
+    from app.models.db_models import DiseaseInformation
+    from app.services.knowledge_seed import seed_medical_knowledge
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+
+    try:
+        with SessionLocal() as db:
+            # At least 15 conditions (10 original + 5 Phase 3C + 2 Phase 4B = 17)
+            count_before = db.query(DiseaseInformation).count()
+            assert count_before >= 15
+            # Re-running seed does not create duplicates
+            seed_medical_knowledge(db)
+            assert db.query(DiseaseInformation).count() == count_before
+
+        with TestClient(app) as client:
+            for q in ("Seborrheic Dermatitis", "Contact Dermatitis", "Dry Skin", "Keratosis Pilaris", "Hives"):
+                res = client.get(f"/api/knowledge/condition?name={q}")
+                assert res.status_code == 200
+                data = res.json()
+                assert data["is_cancer_or_precancerous"] is False
+                assert len(data["remedies"]) >= 1
+                assert data["remedies"][0]["is_appropriate"] is True
+
+            urt = client.get("/api/knowledge/condition?name=Urticaria").json()
+            assert "anaphylaxis" in " ".join(urt["warning_signs"]).lower()
+
+            # Unified backend safety decision on /api/knowledge/condition
+            cel = client.get("/api/knowledge/condition?name=Cellulitis")
+            assert cel.status_code == 200
+            assert cel.json()["remedy_safety"]["safety_blocked"] is True
+            assert cel.json()["remedies"] == []
+
+            mel = client.get("/api/knowledge/condition?name=melanoma")
+            assert mel.status_code == 200
+            assert mel.json()["remedy_safety"]["safety_blocked"] is True
+
+            ecz = client.get("/api/knowledge/condition?name=Eczema")
+            assert ecz.status_code == 200
+            assert ecz.json()["remedy_safety"]["safety_blocked"] is False
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if test_db.exists():
+            test_db.unlink()
+
+
+def test_phase4b_new_conditions_and_idempotency():
+    import os
+    from fastapi.testclient import TestClient
+
+    test_db = BACKEND_ROOT / "test_phase4b.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+
+    from app.core.database import Base, engine, SessionLocal
+    from app.main import app, init_db_and_seed
+    from app.models.db_models import DiseaseInformation
+    from app.services.knowledge_seed import seed_medical_knowledge
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+
+    try:
+        with SessionLocal() as db:
+            assert db.query(DiseaseInformation).count() == 17
+            seed_medical_knowledge(db)
+            assert db.query(DiseaseInformation).count() == 17
+
+        with TestClient(app) as client:
+            for q, expected_url in (
+                ("Insect Bite Reaction", "https://www.nhs.uk/conditions/insect-bites-and-stings/"),
+                ("Pityriasis Rosea", "https://www.nhs.uk/conditions/pityriasis-rosea/"),
+            ):
+                res = client.get(f"/api/knowledge/condition?name={q}")
+                assert res.status_code == 200
+                data = res.json()
+                assert data["remedy_safety"]["safety_blocked"] is False
+                assert len(data["remedies"]) >= 1
+                assert data["remedies"][0]["source_url"] == expected_url
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if test_db.exists():
+            test_db.unlink()
+
+
 def test_mocked_classifier_to_symptom_questions_e2e():
     import io
     import os
@@ -468,3 +634,169 @@ def test_qnnpack_engine_selection_logic():
         ):
             scs.torch.backends.quantized.engine = "qnnpack"
     assert q_no_qnnpack.engine == "none"
+
+
+def test_rag_remedies_safety_guard():
+    import asyncio
+    import os
+    from unittest.mock import patch
+
+    test_db = BACKEND_ROOT / "test_rag_safety.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+
+    from app.core.database import Base, engine, SessionLocal
+    from app.main import init_db_and_seed
+    from app.services.rag_service import rag_service
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+
+    try:
+        with SessionLocal() as db:
+            # 1. Critical condition in remedies mode is blocked BEFORE retrieve()
+            with patch.object(rag_service, "retrieve", side_effect=AssertionError("Should not retrieve")):
+                res_mel = asyncio.run(rag_service.answer_query(db, "Melanoma home remedies", mode="remedies"))
+            assert res_mel.get("safety_blocked") is True
+            assert "NOT appropriate" in res_mel["answer"]
+            assert res_mel["retrieved_chunks"] == []
+
+            # 2. Newly protected Category B conditions (without DB records) & aliases are blocked
+            for term in (
+                "Cellulitis",
+                "Herpes Zoster",
+                "Shingles",
+                "Kaposi Sarcoma",
+                "Mycosis Fungoides",
+                "Pemphigus vulgaris",
+                "Diabetic Wounds",
+                "Pressure Wounds",
+                "Impetigo",
+                "Scabies",
+                "Nodular Scabies",
+                "Chickenpox",
+                "Varicella",
+                "Lupus Erythematosus",
+                "Discoid Lupus Erythematosus",
+                "Dermatomyositis",
+                "Erythema Multiforme",
+            ):
+                with patch.object(rag_service, "retrieve", side_effect=AssertionError("Should not retrieve")):
+                    r = asyncio.run(rag_service.answer_query(db, term, mode="remedies"))
+                assert r.get("safety_blocked") is True, f"Expected safety_blocked for {term}"
+                assert r["retrieved_chunks"] == []
+
+            # 3. Non-critical condition in remedies mode works normally
+            res_ecz = asyncio.run(rag_service.answer_query(db, "Eczema", mode="remedies"))
+            assert res_ecz.get("safety_blocked") is not True
+            assert res_ecz["found"] is True
+
+            # 4. Treatment mode is unaffected
+            res_trt = asyncio.run(rag_service.answer_query(db, "Melanoma", mode="treatment"))
+            assert res_trt.get("safety_blocked") is not True
+            assert res_trt["found"] is True
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if test_db.exists():
+            test_db.unlink()
+
+
+def test_phase3c_seeded_remedies_and_idempotency():
+    import os
+    from fastapi.testclient import TestClient
+
+    test_db = BACKEND_ROOT / "test_phase3c.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+
+    from app.core.database import Base, engine, SessionLocal
+    from app.main import app, init_db_and_seed
+    from app.models.db_models import DiseaseInformation
+    from app.services.knowledge_seed import seed_medical_knowledge
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+
+    try:
+        with SessionLocal() as db:
+            # At least 15 conditions (10 original + 5 Phase 3C + 2 Phase 4B = 17)
+            count_before = db.query(DiseaseInformation).count()
+            assert count_before >= 15
+            # Re-running seed does not create duplicates
+            seed_medical_knowledge(db)
+            assert db.query(DiseaseInformation).count() == count_before
+
+        with TestClient(app) as client:
+            for q in ("Seborrheic Dermatitis", "Contact Dermatitis", "Dry Skin", "Keratosis Pilaris", "Hives"):
+                res = client.get(f"/api/knowledge/condition?name={q}")
+                assert res.status_code == 200
+                data = res.json()
+                assert data["is_cancer_or_precancerous"] is False
+                assert len(data["remedies"]) >= 1
+                assert data["remedies"][0]["is_appropriate"] is True
+
+            urt = client.get("/api/knowledge/condition?name=Urticaria").json()
+            assert "anaphylaxis" in " ".join(urt["warning_signs"]).lower()
+
+            # Unified backend safety decision on /api/knowledge/condition
+            cel = client.get("/api/knowledge/condition?name=Cellulitis")
+            assert cel.status_code == 200
+            assert cel.json()["remedy_safety"]["safety_blocked"] is True
+            assert cel.json()["remedies"] == []
+
+            mel = client.get("/api/knowledge/condition?name=melanoma")
+            assert mel.status_code == 200
+            assert mel.json()["remedy_safety"]["safety_blocked"] is True
+
+            ecz = client.get("/api/knowledge/condition?name=Eczema")
+            assert ecz.status_code == 200
+            assert ecz.json()["remedy_safety"]["safety_blocked"] is False
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if test_db.exists():
+            test_db.unlink()
+
+
+def test_phase4b_new_conditions_and_idempotency():
+    import os
+    from fastapi.testclient import TestClient
+
+    test_db = BACKEND_ROOT / "test_phase4b.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+
+    from app.core.database import Base, engine, SessionLocal
+    from app.main import app, init_db_and_seed
+    from app.models.db_models import DiseaseInformation
+    from app.services.knowledge_seed import seed_medical_knowledge
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+
+    try:
+        with SessionLocal() as db:
+            assert db.query(DiseaseInformation).count() == 17
+            seed_medical_knowledge(db)
+            assert db.query(DiseaseInformation).count() == 17
+
+        with TestClient(app) as client:
+            for q, expected_url in (
+                ("Insect Bite Reaction", "https://www.nhs.uk/conditions/insect-bites-and-stings/"),
+                ("Pityriasis Rosea", "https://www.nhs.uk/conditions/pityriasis-rosea/"),
+            ):
+                res = client.get(f"/api/knowledge/condition?name={q}")
+                assert res.status_code == 200
+                data = res.json()
+                assert data["remedy_safety"]["safety_blocked"] is False
+                assert len(data["remedies"]) >= 1
+                assert data["remedies"][0]["source_url"] == expected_url
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if test_db.exists():
+            test_db.unlink()

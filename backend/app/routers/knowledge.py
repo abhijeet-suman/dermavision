@@ -33,6 +33,20 @@ def serialize_disease(d: DiseaseInformation) -> dict:
         "source_name": d.source_name,
         "source_url": d.source_url,
         "last_reviewed": d.last_reviewed,
+        "remedy_safety": {
+            "safety_blocked": bool(d.is_cancer_or_precancerous),
+            "safety_level": (
+                "cancer_or_precancerous"
+                if d.is_cancer_or_precancerous
+                else "supportive_care_available"
+            ),
+            "message": (
+                f"Home or natural remedies are NOT appropriate for {d.name}. "
+                "Prompt evaluation by a qualified dermatologist is required."
+                if d.is_cancer_or_precancerous
+                else None
+            ),
+        },
         "treatment": {
             "general_treatment_options": json.loads(t.general_treatment_options_json or "[]"),
             "basic_skincare": json.loads(t.basic_skincare_json or "[]"),
@@ -86,6 +100,33 @@ def find_condition(name: Optional[str] = Query(None), db: Session = Depends(get_
         aliases = [a.lower() for a in json.loads(d.aliases_json or "[]")]
         if q in d.name.lower() or d.name.lower() in q or any(q in a or a in q for a in aliases):
             return serialize_disease(d)
+
+    from ..services.rag_service import rag_service
+
+    critical = rag_service._find_critical_condition(db, name or "")
+    if critical is not None:
+        return {
+            "id": 0,
+            "slug": "medical-evaluation-required",
+            "name": critical["name"],
+            "aliases": [],
+            "category": "Medical Evaluation Required",
+            "overview": critical.get("message") or "Medical evaluation is required.",
+            "common_symptoms": [],
+            "warning_signs": [critical.get("message") or "Seek professional medical evaluation."],
+            "when_to_consult": ["Consult a qualified healthcare professional."],
+            "is_cancer_or_precancerous": critical.get("safety_level") == "cancer_or_precancerous",
+            "source_name": "DermaVision Safety Policy",
+            "source_url": "",
+            "last_reviewed": "2026-12-14",
+            "remedy_safety": {
+                "safety_blocked": True,
+                "safety_level": critical.get("safety_level", "prompt_medical_evaluation"),
+                "message": critical.get("message"),
+            },
+            "treatment": None,
+            "remedies": [],
+        }
 
     return {
         "id": 0,
