@@ -16,6 +16,7 @@ import { useApp } from '../context/AppContext';
 import { BodyDiagram, BODY_REGIONS } from '../components/BodyDiagram';
 import { AuthImage } from '../components/AuthImage';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
+import { WoundScaleCalibrator } from '../components/WoundScaleCalibrator';
 import {
   addWoundEntry,
   createWound,
@@ -396,7 +397,7 @@ export const WoundTracking: React.FC = () => {
                     ))}
                   </select>
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-charcoal-700 mb-1">
                     Baseline Date *
                   </label>
@@ -405,20 +406,6 @@ export const WoundTracking: React.FC = () => {
                     required
                     value={newDate}
                     onChange={(e) => setNewDate(e.target.value)}
-                    className="dv-input"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-charcoal-700 mb-1">
-                    Calibration Scale (Optional px/cm)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="1"
-                    value={newPxPerCm}
-                    onChange={(e) => setNewPxPerCm(e.target.value)}
-                    placeholder="e.g., 45.0 (only if ruler used)"
                     className="dv-input"
                   />
                 </div>
@@ -459,6 +446,12 @@ export const WoundTracking: React.FC = () => {
                   />
                 </label>
               </div>
+
+              <WoundScaleCalibrator
+                file={newFile}
+                value={newPxPerCm}
+                onChange={setNewPxPerCm}
+              />
 
               <textarea
                 rows={2}
@@ -557,7 +550,7 @@ export const WoundTracking: React.FC = () => {
                     <h4 className="text-sm font-semibold text-charcoal-900">
                       Upload Follow-Up Wound Photo
                     </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-charcoal-700 mb-1">
                           Date *
@@ -583,18 +576,6 @@ export const WoundTracking: React.FC = () => {
                           <option value="Follow-up Needed">Follow-up Needed</option>
                           <option value="Resolved">Resolved</option>
                         </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-charcoal-700 mb-1">
-                          Scale (px/cm opt.)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.1"
-                          value={fuPxPerCm}
-                          onChange={(e) => setFuPxPerCm(e.target.value)}
-                          className="dv-input"
-                        />
                       </div>
                     </div>
 
@@ -628,6 +609,12 @@ export const WoundTracking: React.FC = () => {
                         onChange={(e) => setFuFile(e.target.files?.[0] || null)}
                       />
                     </label>
+
+                    <WoundScaleCalibrator
+                      file={fuFile}
+                      value={fuPxPerCm}
+                      onChange={setFuPxPerCm}
+                    />
 
                     <textarea
                       rows={2}

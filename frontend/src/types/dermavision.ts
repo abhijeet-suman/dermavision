@@ -240,6 +240,8 @@ export interface BodyRegionDef {
   id: string;
   label: string;
   side: BodySide;
+  keywords?: string[];
+  svgTargetId?: string;
 }
 
 export type SymptomFollowUpGroup =

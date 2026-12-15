@@ -209,6 +209,20 @@ class WoundRecordOut(BaseModel):
     images: List[WoundImageOut] = []
 
 
+class CoinScaleDetectionOut(BaseModel):
+    detected: bool
+    coin_type: str
+    coin_diameter_cm: float
+    pixels_per_cm: Optional[float] = None
+    cx: Optional[float] = None
+    cy: Optional[float] = None
+    radius_px: Optional[float] = None
+    image_width: int
+    image_height: int
+    wound_masked: bool = False
+    message: str
+
+
 class FeedbackCreateRequest(BaseModel):
     assessment_id: Optional[int] = None
     rating: int = Field(..., ge=1, le=5)
