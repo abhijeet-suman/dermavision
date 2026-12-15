@@ -1,3 +1,5 @@
+import logging
+import time
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -5,10 +7,11 @@ from sqlalchemy.orm import Session
 from ..core.config import settings
 from ..core.database import get_db
 from ..core.security import get_current_user
-from ..models.db_models import User
-from ..services.doctors_service import geocode_address, search_nearby_places
+from ..models.db_models import Hospital, User
+from ..services.doctors_service import geocode_address, search_nearby_places_with_status
 
 router = APIRouter(prefix="/api/doctors", tags=["Nearby Doctors & Hospitals"])
+logger = logging.getLogger("dermavision.doctors")
 
 
 @router.get("/nearby")
@@ -20,10 +23,16 @@ async def get_nearby_doctors(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    t_start = time.perf_counter()
     profile = current_user.profile
     location_label = ""
-    city_hint = profile.city if profile else None
-    pin_hint = profile.pin_code if profile else None
+    explicit_query = (query or "").strip()
+    if explicit_query:
+        city_hint = explicit_query
+        pin_hint = explicit_query if explicit_query.isdigit() else None
+    else:
+        city_hint = profile.city if profile else None
+        pin_hint = profile.pin_code if profile else None
 
     if lat is not None and lon is not None:
         location_label = f"GPS Coordinates ({lat:.4f}, {lon:.4f})"
@@ -41,11 +50,46 @@ async def get_nearby_doctors(
             lat, lon, location_label = await geocode_address(search_text)
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
-        except Exception as exc:
-            raise HTTPException(status_code=502, detail=f"Location lookup service unavailable: {exc}")
+        except Exception:
+            cached = (
+                db.query(Hospital)
+                .filter(
+                    (Hospital.city.ilike(f"%{search_text}%"))
+                    | (Hospital.pin_code == search_text)
+                )
+                .limit(25)
+                .all()
+            )
+            facilities = [
+                {
+                    "external_id": h.external_id,
+                    "name": h.name,
+                    "facility_type": h.facility_type,
+                    "specialty": "Dermatology / General Care",
+                    "address": h.address,
+                    "city": h.city,
+                    "pin_code": h.pin_code,
+                    "phone": h.phone,
+                    "lat": h.latitude,
+                    "lon": h.longitude,
+                    "distance_km": None,
+                    "source_provider": "cached_database",
+                }
+                for h in cached
+            ]
+            return {
+                "search_center": {"lat": None, "lon": None, "label": search_text},
+                "provider": "cached_database" if facilities else "unavailable",
+                "facilities": facilities,
+                "note": (
+                    "Live location lookup is temporarily unavailable; showing cached hospital records."
+                    if facilities
+                    else "Live location lookup is temporarily unavailable and no cached records matched your search."
+                ),
+            }
 
     try:
-        facilities = await search_nearby_places(
+        facilities, provider, note = await search_nearby_places_with_status(
             db=db,
             lat=lat,
             lon=lon,
@@ -56,9 +100,16 @@ async def get_nearby_doctors(
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Directory service unavailable: {exc}")
 
+    logger.info(
+        "GET /api/doctors/nearby completed in %.2fs (provider=%s, count=%d)",
+        time.perf_counter() - t_start,
+        provider,
+        len(facilities),
+    )
     return {
         "search_center": {"lat": lat, "lon": lon, "label": location_label},
-        "provider": "Google Places API" if settings.GOOGLE_MAPS_API_KEY else "OpenStreetMap Overpass",
+        "provider": provider,
         "count": len(facilities),
         "facilities": facilities,
+        "note": note,
     }

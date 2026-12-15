@@ -1,11 +1,16 @@
+import asyncio
+import json
+import logging
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 from sqlalchemy.orm import Session
 
 from ..core.config import settings
 from ..models.db_models import Doctor, Hospital
+
+logger = logging.getLogger("dermavision.doctors")
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -36,7 +41,7 @@ async def geocode_address(query: str) -> Tuple[float, float, str]:
 
     # 2. OpenStreetMap Nominatim Geocoding (no key required)
     async with httpx.AsyncClient(
-        timeout=10.0, headers={"User-Agent": "DermaVisionHealthcareApp/1.0"}
+        timeout=5.0, headers={"User-Agent": "DermaVisionHealthcareApp/1.0"}
     ) as client:
         resp = await client.get(
             "https://nominatim.openstreetmap.org/search",
@@ -69,6 +74,25 @@ async def search_nearby_places(
     city_hint: Optional[str] = None,
     pin_hint: Optional[str] = None,
 ) -> List[Dict[str, object]]:
+    results, _, _ = await search_nearby_places_with_status(
+        db=db,
+        lat=lat,
+        lon=lon,
+        radius_meters=radius_meters,
+        city_hint=city_hint,
+        pin_hint=pin_hint,
+    )
+    return results
+
+
+async def search_nearby_places_with_status(
+    db: Session,
+    lat: float,
+    lon: float,
+    radius_meters: int = 10000,
+    city_hint: Optional[str] = None,
+    pin_hint: Optional[str] = None,
+) -> Tuple[List[Dict[str, object]], str, Optional[str]]:
     results: List[Dict[str, object]] = []
 
     if settings.GOOGLE_MAPS_API_KEY:
@@ -111,13 +135,11 @@ async def search_nearby_places(
                     })
     else:
         overpass_query = f"""
-        [out:json][timeout:12];
+        [out:json][timeout:5];
         (
-          node["amenity"="hospital"](around:{min(radius_meters, 6000)},{lat},{lon});
-          node["amenity"="clinic"](around:{min(radius_meters, 6000)},{lat},{lon});
-          node["amenity"="doctors"](around:{min(radius_meters, 6000)},{lat},{lon});
+          nwr["amenity"~"hospital|clinic|doctors"](around:{min(radius_meters, 6000)},{lat},{lon});
         );
-        out 35;
+        out center 35;
         """
         elements = []
         last_exc: Optional[Exception] = None
@@ -126,21 +148,69 @@ async def search_nearby_places(
             "https://overpass-api.de/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter",
         ]
-        async with httpx.AsyncClient(
-            timeout=12.0,
-            headers={"User-Agent": "DermaVisionHealthcareApp/1.0"},
-        ) as client:
-            for url in overpass_urls:
+        async def _query_mirror(url: str) -> List[Dict[str, Any]]:
+            async with httpx.AsyncClient(
+                timeout=5.0,
+                headers={"User-Agent": "DermaVisionHealthcareApp/1.0"},
+            ) as client:
+                resp = await client.post(url, data={"data": overpass_query})
+                resp.raise_for_status()
+                data = resp.json()
+                if not isinstance(data, dict) or "elements" not in data:
+                    raise ValueError("Unexpected Overpass response format")
+                return data["elements"]
+
+        elements: List[Dict[str, Any]] = []
+        overpass_ok = False
+        tasks = [asyncio.create_task(_query_mirror(url)) for url in overpass_urls]
+        pending = set(tasks)
+        while pending:
+            done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+            for t in done:
                 try:
-                    resp = await client.post(url, data={"data": overpass_query})
-                    resp.raise_for_status()
-                    elements = resp.json().get("elements", [])
-                    last_exc = None
+                    elements = t.result()
+                    overpass_ok = True
                     break
                 except Exception as exc:
-                    last_exc = exc
-        if last_exc is not None:
-            raise last_exc
+                    logger.warning("Overpass mirror failed: %s", exc)
+            if overpass_ok:
+                for p in pending:
+                    p.cancel()
+                break
+
+        if not overpass_ok:
+            logger.warning("All Overpass mirrors failed; falling back to cached DB records.")
+            cached_results: List[Dict[str, Any]] = []
+            h_query = db.query(Hospital)
+            if city_hint:
+                h_query = h_query.filter(Hospital.city.ilike(f"%{city_hint}%"))
+            elif pin_hint:
+                h_query = h_query.filter(Hospital.pin_code == pin_hint)
+            else:
+                return [], "unavailable", "Live facility directory is temporarily unavailable; please try again shortly."
+            for h in h_query.limit(25).all():
+                cached_results.append({
+                    "external_id": h.external_id,
+                    "name": h.name,
+                    "facility_type": h.facility_type,
+                    "specialty": "Dermatology / General Care",
+                    "address": h.address,
+                    "city": h.city,
+                    "pin_code": h.pin_code,
+                    "phone": h.phone,
+                    "lat": h.latitude,
+                    "lon": h.longitude,
+                    "distance_km": haversine_km(lat, lon, h.latitude, h.longitude),
+                    "source_provider": "cached_database",
+                })
+            cached_results.sort(key=lambda r: r["distance_km"])
+            if cached_results:
+                return (
+                    cached_results,
+                    "cached_database",
+                    "Live facility directory is temporarily unavailable; showing cached hospital records.",
+                )
+            return [], "unavailable", "Live facility directory is temporarily unavailable; please try again shortly."
 
         seen = set()
         for el in elements:
@@ -229,4 +299,5 @@ async def search_nearby_places(
 
     priority = {"Dermatology Clinic": 0, "Wound Care Clinic": 1, "Hospital": 2, "General Physician / Clinic": 3}
     results.sort(key=lambda x: (priority.get(str(x["facility_type"]), 4), float(x["distance_km"])))
-    return results[:24]
+    provider_name = "google_places" if settings.GOOGLE_MAPS_API_KEY else "openstreetmap_overpass"
+    return results[:24], provider_name, None

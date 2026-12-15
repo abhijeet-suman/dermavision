@@ -89,13 +89,13 @@ For PostgreSQL / Supabase:
 ### `backend/.env` (see `backend/.env.example`)
 | Variable | Purpose | Default / Notes |
 |---|---|---|
-| `SECRET_KEY` | JWT signing key | Replace with a strong random secret in production |
+| `SECRET_KEY` | JWT signing key | Required strong random secret (>= 32 chars) in production |
 | `DATABASE_URL` | SQLAlchemy connection string | `sqlite:///./dermavision.db` |
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173,http://127.0.0.1:5173` |
-| `DENSENET_WEIGHTS_PATH` | Path to trained DenseNet121 `.pth`/`.pt` checkpoint | Empty = returns honest `model_unavailable` |
-| `DENSENET_CLASS_MAP_PATH` | Path to JSON list/dict mapping output indices to disease names | Optional if embedded in checkpoint |
-| `DENSENET_CONFIDENCE_THRESHOLD` | Minimum softmax score before marking `inconclusive` | `0.45` |
-| `WOUND_SEG_WEIGHTS_PATH` | Path to trained wound segmentation TorchScript / `nn.Module` checkpoint | Empty = saves photos honestly without fake overlays |
+| `MODEL_1_WEIGHTS_PATH` | Path to trained DermFM-Zero INT8 TorchScript `.pt` checkpoint | `ml-models/model_1/final_int8_torchscript.pt` |
+| `MODEL_1_CLASSES_PATH` | Path to JSON list/dict mapping output indices to disease names | `ml-models/model_1/classes.json` |
+| `MODEL_1_CONFIDENCE_THRESHOLD` | Minimum softmax score before marking `inconclusive` | `0.25` |
+| `MODEL_2_WEIGHTS_PATH` | Path to trained wound segmentation `.pt` checkpoint | `ml-models/model_2/best_unet_mit_b3_cbam_ds_fold0.pt` |
 | `GOOGLE_MAPS_API_KEY` | Google Geocoding & Places API key | Optional; falls back to free OpenStreetMap Nominatim + Overpass API |
 
 ### `frontend/.env` (see `frontend/.env.example`)
@@ -125,20 +125,20 @@ Open **`http://localhost:5173/`** in your browser.
 
 ## 6. Connecting Your AI Models
 
-### Connecting DenseNet121 Classification Model
-1. Place your trained PyTorch DenseNet121 checkpoint (e.g., `densenet121_skin.pth`) and class labels JSON (e.g., `classes.json`: `["Acne", "Actinic Keratosis", "Basal Cell Carcinoma", ...]`) on disk.
+### Connecting Skin Classification Model (Model 1)
+1. Place your trained PyTorch TorchScript checkpoint (`final_int8_torchscript.pt`) and class labels JSON (`classes.json`) in `ml-models/model_1/`.
 2. Update `backend/.env`:
    ```env
-   DENSENET_WEIGHTS_PATH=D:\path\to\densenet121_skin.pth
-   DENSENET_CLASS_MAP_PATH=D:\path\to\classes.json
-   DENSENET_CONFIDENCE_THRESHOLD=0.45
+   MODEL_1_WEIGHTS_PATH=ml-models/model_1/final_int8_torchscript.pt
+   MODEL_1_CLASSES_PATH=ml-models/model_1/classes.json
+   MODEL_1_CONFIDENCE_THRESHOLD=0.25
    ```
-3. Restart Uvicorn and verify `/health` shows `"densenet121": { "loaded": true }`.
+3. Restart Uvicorn and verify `/health` shows `"skin_classifier": { "loaded": true }`.
 
-### Connecting Your Wound Segmentation Model
-1. Export your wound segmentation model as a TorchScript archive (`torch.jit.script` / `trace`, accepting `[1, 3, 256, 256]` RGB tensor in `[0, 1]` and outputting `[1, 1, 256, 256]` logits) or pickled `nn.Module`.
-2. Set `WOUND_SEG_WEIGHTS_PATH=D:\path\to\wound_seg_ts.pt` in `backend/.env`.
-3. Restart Uvicorn. Uploaded wound images will generate real teal contour overlays and pixel/calibrated area records.
+### Connecting Your Wound Segmentation Model (Model 2)
+1. Place your trained wound segmentation checkpoint (`best_unet_mit_b3_cbam_ds_fold0.pt`) in `ml-models/model_2/`.
+2. Set `MODEL_2_WEIGHTS_PATH=ml-models/model_2/best_unet_mit_b3_cbam_ds_fold0.pt` in `backend/.env`.
+3. Restart Uvicorn. Uploaded wound images will generate real tissue-class overlays and pixel/calibrated area records.
 
 ---
 

@@ -1,5 +1,6 @@
 from pathlib import Path, PureWindowsPath
 from typing import List, Optional
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,6 +39,20 @@ class Settings(BaseSettings):
     LLM_BASE_URL: str = "https://api.openai.com/v1"
     LLM_MODEL: str = "gpt-4o-mini"
     FRONTEND_URL: str = "http://localhost:5173"
+
+    @model_validator(mode="after")
+    def validate_production_secret(self) -> "Settings":
+        if (self.ENVIRONMENT or "").strip().lower() == "production":
+            insecure = {
+                "",
+                "dermavision-local-dev-secret-key-change-me",
+                "change-this-to-a-long-random-secret-key-in-production",
+            }
+            if self.SECRET_KEY in insecure or len(self.SECRET_KEY) < 32:
+                raise ValueError(
+                    "In production, SECRET_KEY must be set to a strong random secret (>= 32 characters)."
+                )
+        return self
 
     @property
     def cors_origin_list(self) -> List[str]:
