@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   ArrowRight,
   Bandage,
+  ChevronDown,
+  ChevronUp,
   ClipboardPlus,
   Download,
   ExternalLink,
@@ -28,10 +30,12 @@ export const AssessmentResultsPage: React.FC = () => {
     activeAssessmentResult,
     setView,
     openTreatmentForCondition,
-    openRemediesForCondition,
   } = useApp();
 
   const [knowledge, setKnowledge] = useState<DiseaseKnowledge | null>(null);
+  const [knowledgeLoading, setKnowledgeLoading] = useState(false);
+  const [knowledgeError, setKnowledgeError] = useState<string | null>(null);
+  const [remediesOpen, setRemediesOpen] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfStatus, setPdfStatus] = useState<string | null>(null);
 
@@ -43,12 +47,27 @@ export const AssessmentResultsPage: React.FC = () => {
   const ar = result?.analysis_result;
 
   useEffect(() => {
-    const queryName = ar?.predicted_condition || result?.concern_category;
-    if (!queryName) return;
+    const queryName = ar?.predicted_condition;
+    if (!queryName) {
+      setKnowledge(null);
+      setKnowledgeError(null);
+      setKnowledgeLoading(false);
+      return;
+    }
+    setKnowledgeLoading(true);
+    setKnowledgeError(null);
     fetchConditionKnowledge(queryName)
-      .then(setKnowledge)
-      .catch(() => setKnowledge(null));
-  }, [ar?.predicted_condition, result?.concern_category]);
+      .then((data) => {
+        setKnowledge(data);
+      })
+      .catch((err) => {
+        setKnowledge(null);
+        setKnowledgeError(
+          err instanceof Error ? err.message : 'Unable to load condition knowledge.',
+        );
+      })
+      .finally(() => setKnowledgeLoading(false));
+  }, [ar?.predicted_condition]);
 
   if (!result) {
     return (
@@ -445,18 +464,116 @@ export const AssessmentResultsPage: React.FC = () => {
             >
               <ClipboardPlus className="h-3.5 w-3.5" /> Full Treatment & Care Guide
             </button>
-            {!knowledge.is_cancer_or_precancerous && (
-              <button
-                type="button"
-                onClick={() => openRemediesForCondition(knowledge.name)}
-                className="dv-btn-outline text-xs"
-              >
-                <Leaf className="h-3.5 w-3.5" /> Safe Home Care Options
-              </button>
-            )}
           </div>
         </section>
       )}
+
+      {/* Natural Remedies & Self-Care (Expandable Accordion) */}
+      <section className="dv-card overflow-hidden">
+        <button
+          type="button"
+          aria-expanded={remediesOpen}
+          aria-controls="remedies-accordion-panel"
+          onClick={() => setRemediesOpen((prev) => !prev)}
+          className="w-full p-5 flex items-center justify-between gap-3 text-left hover:bg-warm-50/60 transition-colors"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Leaf className="h-4 w-4 text-sage-600 shrink-0" />
+            <div className="min-w-0">
+              <h3 className="text-base font-semibold text-charcoal-900">
+                Natural Remedies &amp; Self-Care
+              </h3>
+              {ar?.predicted_condition && (
+                <p className="text-xs text-charcoal-500 truncate">
+                  For top predicted condition: {ar.predicted_condition}
+                </p>
+              )}
+            </div>
+          </div>
+          {remediesOpen ? (
+            <ChevronUp className="h-4 w-4 text-charcoal-500 shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-charcoal-500 shrink-0" />
+          )}
+        </button>
+
+        {remediesOpen && (
+          <div
+            id="remedies-accordion-panel"
+            className="px-5 pb-5 pt-1 space-y-4 border-t border-warm-200"
+          >
+            {!ar?.predicted_condition ? (
+          <p className="text-xs text-charcoal-600">
+            No primary condition prediction is available for this assessment, so no condition-specific home remedies are shown.
+          </p>
+        ) : knowledgeLoading ? (
+          <p className="text-xs text-charcoal-600">Loading supportive care information...</p>
+        ) : knowledgeError || !knowledge ? (
+          <p className="text-xs text-charcoal-600">
+            Condition-specific natural remedy information is unavailable for this assessment. Please consult a qualified dermatologist before trying any home remedies.
+          </p>
+        ) : knowledge.remedy_safety?.safety_blocked ||
+          knowledge.is_cancer_or_precancerous ||
+          ar?.requires_urgent_care ? (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 space-y-1">
+            <p className="font-semibold">Medical Evaluation Required</p>
+            <p>
+              {knowledge.remedy_safety?.message ||
+                `Home or natural remedies are not appropriate for ${knowledge.name} or potentially high-risk lesions. Please seek prompt evaluation by a qualified dermatologist or healthcare professional.`}
+            </p>
+          </div>
+        ) : knowledge.remedies.filter((r) => r.is_appropriate).length === 0 ? (
+          <p className="text-xs text-charcoal-600">
+            No appropriate home remedies are listed for {knowledge.name}. Follow standard medical guidance.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {knowledge.remedies
+              .filter((r) => r.is_appropriate)
+              .map((rem) => (
+                <div
+                  key={rem.id}
+                  className="rounded-xl border border-warm-200 bg-warm-50/50 p-4 space-y-2 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-semibold text-charcoal-900">{rem.remedy_name}</h4>
+                    <span className="rounded-full bg-sage-50 border border-sage-200 px-2.5 py-0.5 text-[11px] font-medium text-sage-800">
+                      {rem.evidence_level}
+                    </span>
+                  </div>
+                  <p className="text-charcoal-700">
+                    <strong>May help with:</strong> {rem.helps_with}
+                  </p>
+                  <p className="text-charcoal-700">
+                    <strong>General usage:</strong> {rem.general_usage}
+                  </p>
+                  <p className="text-charcoal-700">
+                    <strong>Irritation / allergy risks:</strong> {rem.irritation_allergy_risks}
+                  </p>
+                  <p className="text-charcoal-700">
+                    <strong>Who should avoid:</strong> {rem.who_should_avoid}
+                  </p>
+                  <p className="text-amber-900">
+                    <strong>When to seek medical attention:</strong> {rem.when_to_seek_medical_attention}
+                  </p>
+                  <p className="text-[11px] text-charcoal-500">
+                    Source:{' '}
+                    <a
+                      href={rem.source_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline hover:text-sage-700"
+                    >
+                      {rem.source_name}
+                    </a>
+                  </p>
+                </div>
+              ))}
+          </div>
+        )}
+          </div>
+        )}
+      </section>
 
       {/* Optional Feedback */}
       <section className="dv-card p-5 space-y-3">

@@ -21,6 +21,7 @@ import {
   addWoundEntry,
   createWound,
   deleteWound,
+  deleteWoundEntry,
   fetchWounds,
 } from '../services/backendApi';
 import { BodySide, WoundRecord } from '../types/dermavision';
@@ -37,6 +38,41 @@ const WOUND_TYPES = [
   'Laceration',
   'Other',
 ];
+
+export function getWoundProgressStatus(images: WoundRecord['images']): string {
+  if (images.length < 2) {
+    return 'Not enough reliable measurements to determine wound progress.';
+  }
+  const prev = images[images.length - 2]?.measurement;
+  const curr = images[images.length - 1]?.measurement;
+
+  const isReliable = (m?: WoundRecord['images'][number]['measurement']) =>
+    Boolean(
+      m &&
+        m.segmentation_model_status === 'segmented' &&
+        m.is_calibrated === true &&
+        typeof m.area_cm2 === 'number' &&
+        Number.isFinite(m.area_cm2) &&
+        m.area_cm2 > 0,
+    );
+
+  if (!isReliable(prev) || !isReliable(curr)) {
+    return 'Not enough reliable measurements to determine wound progress.';
+  }
+
+  const previousArea = prev!.area_cm2 as number;
+  const currentArea = curr!.area_cm2 as number;
+  const delta = currentArea - previousArea;
+  const tolerance = Math.max(previousArea * 0.05, 0.1);
+
+  if (delta < -tolerance) {
+    return 'Your wound appears to be healing.';
+  }
+  if (delta > tolerance) {
+    return 'Your wound appears to be worsening.';
+  }
+  return 'Your wound appears stable.';
+}
 
 export const WoundTracking: React.FC = () => {
   const { selectedWoundId, setSelectedWoundId } = useApp();
@@ -77,6 +113,12 @@ export const WoundTracking: React.FC = () => {
   // Side-by-side & Overlay Toggle
   const [leftIdx, setLeftIdx] = useState(0);
   const [rightIdx, setRightIdx] = useState(1);
+  const [confirmDeleteWoundId, setConfirmDeleteWoundId] = useState<number | null>(null);
+  const [confirmDeletePhoto, setConfirmDeletePhoto] = useState<{
+    woundId: number;
+    imageId: number;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [showOverlay, setShowOverlay] = useState(false);
 
   const loadWounds = async () => {
@@ -172,12 +214,48 @@ export const WoundTracking: React.FC = () => {
     }
   };
 
-  const handleDeleteWound = async (id: number) => {
+  const handleDeleteWound = (id: number) => {
+    setConfirmDeleteWoundId(id);
+  };
+
+  const confirmDeleteWoundAction = async () => {
+    if (confirmDeleteWoundId === null || deleting) return;
+    setDeleting(true);
+    setError(null);
     try {
-      await deleteWound(id);
+      await deleteWound(confirmDeleteWoundId);
+      setConfirmDeleteWoundId(null);
       await loadWounds();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const confirmDeletePhotoAction = async () => {
+    if (!confirmDeletePhoto || deleting) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      const updated = await deleteWoundEntry(
+        confirmDeletePhoto.woundId,
+        confirmDeletePhoto.imageId,
+      );
+      setConfirmDeletePhoto(null);
+      await loadWounds();
+      const remainingCount = updated.images.length;
+      if (remainingCount <= 1) {
+        setLeftIdx(0);
+        setRightIdx(0);
+      } else {
+        setLeftIdx((prev) => Math.min(prev, remainingCount - 1));
+        setRightIdx((prev) => Math.min(prev, remainingCount - 1));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete photograph.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -429,6 +507,9 @@ export const WoundTracking: React.FC = () => {
                     </div>
                     <p className="text-xs text-charcoal-500 mt-1">
                       {activeWound.body_location} · {activeWound.wound_type}
+                    </p>
+                    <p className="text-xs font-medium text-charcoal-700 mt-1">
+                      {getWoundProgressStatus(images)}
                     </p>
                   </div>
 
@@ -694,11 +775,25 @@ export const WoundTracking: React.FC = () => {
                                 <Calendar className="h-3.5 w-3.5 text-charcoal-400" />
                                 {im.captured_date} {im.is_baseline ? '· Baseline' : `· Entry #${idx + 1}`}
                               </span>
-                              {flags.length > 0 && (
-                                <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
-                                  Symptoms: {flags.join(', ')}
-                                </span>
-                              )}
+                              <div className="flex items-center gap-2">
+                                {flags.length > 0 && (
+                                  <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+                                    Symptoms: {flags.join(', ')}
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setConfirmDeletePhoto({
+                                      woundId: activeWound.id,
+                                      imageId: im.id,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50"
+                                >
+                                  <Trash2 className="h-3 w-3" /> Delete
+                                </button>
+                              </div>
                             </div>
                             <p className="text-charcoal-700">{im.notes || 'Logged photo observation.'}</p>
                             {im.measurement?.area_cm2 !== null && im.measurement?.area_cm2 !== undefined && (
@@ -717,6 +812,63 @@ export const WoundTracking: React.FC = () => {
           )}
         </section>
       </div>
+      {confirmDeletePhoto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-900/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-warm-200 bg-white p-5 shadow-xl space-y-4">
+            <h3 className="text-sm font-semibold text-charcoal-900">Delete Photograph</h3>
+            <p className="text-xs text-charcoal-700">
+              Are you sure you want to delete this photograph?
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDeletePhoto(null)}
+                className="dv-btn-secondary text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => void confirmDeletePhotoAction()}
+                className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmDeleteWoundId !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-900/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-warm-200 bg-white p-5 shadow-xl space-y-4">
+            <h3 className="text-sm font-semibold text-charcoal-900">Delete Wound Record</h3>
+            <p className="text-xs text-charcoal-700">
+              Are you sure you want to delete this entire wound record and all its photographs?
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDeleteWoundId(null)}
+                className="dv-btn-secondary text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => void confirmDeleteWoundAction()}
+                className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

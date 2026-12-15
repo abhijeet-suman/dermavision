@@ -5,6 +5,8 @@ import {
   ArrowRight,
   Camera,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardPlus,
   HeartPulse,
   Info,
@@ -18,12 +20,17 @@ import {
 import { useApp } from '../context/AppContext';
 import {
   createAssessment,
+  fetchConditionKnowledge,
   fetchDiseaseSymptomQuestions,
   updateAssessmentSymptoms,
 } from '../services/backendApi';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
 import { BODY_PART_OPTIONS, DURATION_OPTIONS } from '../data/symptomQuestionnaire';
-import { SkinAssessmentRecord, SymptomQuestionsResponse } from '../types/dermavision';
+import {
+  DiseaseKnowledge,
+  SkinAssessmentRecord,
+  SymptomQuestionsResponse,
+} from '../types/dermavision';
 
 const CONCERN_CHOICES = [
   'Skin disease or infection',
@@ -61,7 +68,6 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
     refreshUser,
     logout,
     openTreatmentForCondition,
-    openRemediesForCondition,
   } = useApp();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -88,6 +94,29 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
   const [questionsLoading, setQuestionsLoading] = useState(false);
   const [questionsError, setQuestionsError] = useState<string | null>(null);
   const [lastCandidateLabels, setLastCandidateLabels] = useState<string[]>([]);
+  const [remediesOpen, setRemediesOpen] = useState(false);
+  const [remedyKnowledge, setRemedyKnowledge] = useState<DiseaseKnowledge | null>(null);
+  const [remedyLoading, setRemedyLoading] = useState(false);
+  const [remedyError, setRemedyError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const rank1 = assessmentRecord?.analysis_result?.predicted_condition;
+    if (step !== 5 || !rank1) {
+      setRemedyKnowledge(null);
+      setRemedyError(null);
+      setRemedyLoading(false);
+      return;
+    }
+    setRemedyLoading(true);
+    setRemedyError(null);
+    fetchConditionKnowledge(rank1)
+      .then((data) => setRemedyKnowledge(data))
+      .catch((err) => {
+        setRemedyKnowledge(null);
+        setRemedyError(err instanceof Error ? err.message : 'Unable to load condition knowledge.');
+      })
+      .finally(() => setRemedyLoading(false));
+  }, [step, assessmentRecord?.analysis_result?.predicted_condition]);
   const [otherSymptoms, setOtherSymptoms] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -922,25 +951,123 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                 )}
               </div>
 
+              {/* Natural Remedies & Self-Care (Expandable Accordion for Rank 1) */}
+              <div className="rounded-xl border border-warm-200 bg-white overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={remediesOpen}
+                  aria-controls="step5-remedies-accordion-panel"
+                  onClick={() => setRemediesOpen((prev) => !prev)}
+                  className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-warm-50/60 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Leaf className="h-4 w-4 text-sage-600 shrink-0" />
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-charcoal-900">
+                        Natural Remedies &amp; Self-Care
+                      </h3>
+                      {ar?.predicted_condition && (
+                        <p className="text-xs text-charcoal-500 truncate">
+                          For top predicted condition: {ar.predicted_condition}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {remediesOpen ? (
+                    <ChevronUp className="h-4 w-4 text-charcoal-500 shrink-0" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-charcoal-500 shrink-0" />
+                  )}
+                </button>
+
+                {remediesOpen && (
+                  <div
+                    id="step5-remedies-accordion-panel"
+                    className="px-4 pb-4 pt-2 space-y-3 border-t border-warm-200"
+                  >
+                    {!ar?.predicted_condition ? (
+                      <p className="text-xs text-charcoal-600">
+                        No primary condition prediction is available for this assessment, so no condition-specific home remedies are shown.
+                      </p>
+                    ) : remedyLoading ? (
+                      <p className="text-xs text-charcoal-600">Loading supportive care information...</p>
+                    ) : remedyError || !remedyKnowledge ? (
+                      <p className="text-xs text-charcoal-600">
+                        Condition-specific natural remedy information is unavailable for this assessment. Please consult a qualified dermatologist before trying any home remedies.
+                      </p>
+                    ) : remedyKnowledge.remedy_safety?.safety_blocked ||
+                      remedyKnowledge.is_cancer_or_precancerous ||
+                      ar?.requires_urgent_care ? (
+                      <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-1">
+                        <p className="font-semibold">Medical Evaluation Required</p>
+                        <p>
+                          {remedyKnowledge.remedy_safety?.message ||
+                            `Home or natural remedies are not appropriate for ${remedyKnowledge.name} or potentially high-risk lesions. Please seek prompt evaluation by a qualified dermatologist or healthcare professional.`}
+                        </p>
+                      </div>
+                    ) : remedyKnowledge.remedies.filter((r) => r.is_appropriate).length === 0 ? (
+                      <p className="text-xs text-charcoal-600">
+                        No appropriate home remedies are listed for {remedyKnowledge.name}. Follow standard medical guidance.
+                      </p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {remedyKnowledge.remedies
+                          .filter((r) => r.is_appropriate)
+                          .map((rem) => (
+                            <div
+                              key={rem.id}
+                              className="rounded-xl border border-warm-200 bg-warm-50/50 p-3.5 space-y-1.5 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="font-semibold text-charcoal-900">{rem.remedy_name}</h4>
+                                <span className="rounded-full bg-sage-50 border border-sage-200 px-2.5 py-0.5 text-[11px] font-medium text-sage-800">
+                                  {rem.evidence_level}
+                                </span>
+                              </div>
+                              <p className="text-charcoal-700">
+                                <strong>May help with:</strong> {rem.helps_with}
+                              </p>
+                              <p className="text-charcoal-700">
+                                <strong>General usage:</strong> {rem.general_usage}
+                              </p>
+                              <p className="text-charcoal-700">
+                                <strong>Irritation / allergy risks:</strong> {rem.irritation_allergy_risks}
+                              </p>
+                              <p className="text-charcoal-700">
+                                <strong>Who should avoid:</strong> {rem.who_should_avoid}
+                              </p>
+                              <p className="text-amber-900">
+                                <strong>When to seek medical attention:</strong> {rem.when_to_seek_medical_attention}
+                              </p>
+                              <p className="text-[11px] text-charcoal-500">
+                                Source:{' '}
+                                <a
+                                  href={rem.source_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="underline hover:text-sage-700"
+                                >
+                                  {rem.source_name}
+                                </a>
+                              </p>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <div className="flex flex-wrap gap-2">
                   {selectedCondition && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => openTreatmentForCondition(selectedCondition)}
-                        className="dv-btn-secondary text-xs"
-                      >
-                        <ClipboardPlus className="h-4 w-4" /> Treatment & Care
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openRemediesForCondition(selectedCondition)}
-                        className="dv-btn-secondary text-xs"
-                      >
-                        <Leaf className="h-4 w-4" /> Natural Remedies
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      onClick={() => openTreatmentForCondition(selectedCondition)}
+                      className="dv-btn-secondary text-xs"
+                    >
+                      <ClipboardPlus className="h-4 w-4" /> Treatment & Care
+                    </button>
                   )}
                 </div>
                 <button

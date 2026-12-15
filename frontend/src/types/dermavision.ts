@@ -201,6 +201,11 @@ export interface DiseaseKnowledge {
   source_name: string;
   source_url: string;
   last_reviewed: string;
+  remedy_safety?: {
+    safety_blocked: boolean;
+    safety_level: string;
+    message?: string | null;
+  };
   treatment: TreatmentInfo | null;
   remedies: NaturalRemedyInfo[];
 }

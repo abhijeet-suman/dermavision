@@ -16,6 +16,7 @@ export const NaturalRemedies: React.FC = () => {
   const [conditions, setConditions] = useState<DiseaseKnowledge[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [aiQuery, setAiQuery] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -41,8 +42,9 @@ export const NaturalRemedies: React.FC = () => {
     }
   };
 
-  useEffect(() => {
+  const loadConditions = () => {
     setLoading(true);
+    setLoadError(null);
     fetchAllKnowledge()
       .then((list) => {
         setConditions(list);
@@ -57,13 +59,34 @@ export const NaturalRemedies: React.FC = () => {
           if (match) setSelectedSlug(match.slug);
         }
       })
+      .catch((err) => {
+        setConditions([]);
+        setLoadError(
+          err instanceof Error ? err.message : 'Unable to load natural remedies.',
+        );
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadConditions();
   }, [selectedKnowledgeCondition]);
 
   if (loading) {
     return (
       <div className="dv-card p-12 text-center">
         <Loader2 className="h-7 w-7 animate-spin text-sage-500 mx-auto" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="dv-card p-6 text-center space-y-3">
+        <p className="text-sm text-rose-800">{loadError}</p>
+        <button type="button" onClick={loadConditions} className="dv-btn-secondary text-xs">
+          Retry
+        </button>
       </div>
     );
   }
@@ -165,7 +188,7 @@ export const NaturalRemedies: React.FC = () => {
                 <h2 className="text-base font-semibold text-charcoal-900">{cond.name}</h2>
                 <p className="text-xs text-charcoal-500">{cond.category}</p>
               </div>
-              {cond.is_cancer_or_precancerous && (
+              {(cond.remedy_safety?.safety_blocked || cond.is_cancer_or_precancerous) && (
                 <span className="rounded-full bg-red-50 border border-red-200 px-3 py-0.5 text-xs font-medium text-red-700">
                   Medical Evaluation Required
                 </span>

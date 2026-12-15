@@ -232,6 +232,12 @@ export async function deleteWound(woundId: number) {
   return apiFetch<{ message: string }>(`/api/wounds/${woundId}`, { method: 'DELETE' });
 }
 
+export async function deleteWoundEntry(woundId: number, woundImageId: number) {
+  return apiFetch<WoundRecord>(`/api/wounds/${woundId}/entries/${woundImageId}`, {
+    method: 'DELETE',
+  });
+}
+
 export interface CoinScaleDetectionResult {
   detected: boolean;
   coin_type: string;

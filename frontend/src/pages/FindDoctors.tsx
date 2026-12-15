@@ -38,6 +38,9 @@ export const FindDoctors: React.FC = () => {
     setLoading(true);
     setError(null);
     setHasSearched(true);
+    setFacilities([]);
+    setProvider('');
+    setSearchCenterLabel('');
     try {
       const data = await fetchNearbyDoctors({
         ...params,
@@ -48,6 +51,8 @@ export const FindDoctors: React.FC = () => {
       setSearchCenterLabel(data.search_center.label);
     } catch (err) {
       setFacilities([]);
+      setProvider('');
+      setSearchCenterLabel('');
       setError(err instanceof Error ? err.message : 'Unable to fetch nearby clinics.');
     } finally {
       setLoading(false);
@@ -180,7 +185,9 @@ export const FindDoctors: React.FC = () => {
         <div className="dv-card p-10 text-center space-y-2">
           <Stethoscope className="h-8 w-8 text-charcoal-400 mx-auto" />
           <p className="text-sm font-medium text-charcoal-800">
-            No matching facilities returned for this filter in the area
+            {provider === 'unavailable'
+              ? 'Live facility directory is temporarily unavailable. Please try again shortly.'
+              : 'No matching facilities returned for this filter in the area'}
           </p>
           <p className="text-xs text-charcoal-500">
             Try switching the filter to All or searching a broader city name.
@@ -191,7 +198,18 @@ export const FindDoctors: React.FC = () => {
       {!loading && filtered.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((item) => {
-            const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}`;
+            const hasCoords =
+              typeof item.lat === 'number' &&
+              Number.isFinite(item.lat) &&
+              item.lat >= -90 &&
+              item.lat <= 90 &&
+              typeof item.lon === 'number' &&
+              Number.isFinite(item.lon) &&
+              item.lon >= -180 &&
+              item.lon <= 180;
+            const directionsUrl = hasCoords
+              ? `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}`
+              : null;
             return (
               <article key={item.external_id} className="dv-card p-5 flex flex-col justify-between gap-4">
                 <div className="space-y-2">
@@ -236,14 +254,16 @@ export const FindDoctors: React.FC = () => {
                     <span className="text-charcoal-400">{item.source}</span>
                   )}
 
-                  <a
-                    href={directionsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 font-semibold text-tealcare-700 hover:underline"
-                  >
-                    Directions <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  {directionsUrl && (
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 font-semibold text-tealcare-700 hover:underline"
+                    >
+                      Directions <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
                 </div>
               </article>
             );
