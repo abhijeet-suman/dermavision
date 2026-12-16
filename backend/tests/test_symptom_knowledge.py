@@ -27,7 +27,7 @@ def test_all_seeded_conditions_have_valid_structure():
             assert q["id"]
             assert q["prompt"]
             assert q["answer_type"] == "yes_no_unsure"
-            assert q["options"] == ["Yes", "No", "Not sure"]
+            assert q["options"] == ["Yes", "No", "Not sure", "Skip"]
             assert isinstance(q["is_red_flag"], bool)
 
 
@@ -240,6 +240,51 @@ def test_qnnpack_engine_selection_logic():
         ):
             scs.torch.backends.quantized.engine = "qnnpack"
     assert q_no_qnnpack.engine == "none"
+
+
+def test_phase5b_label_splitting_and_llm_curation():
+    import asyncio
+    import json
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    from app.core.config import settings
+    from app.services.symptom_knowledge import (
+        CURATED_SYMPTOM_KNOWLEDGE,
+        curate_questions_with_llm,
+        split_and_normalize_labels,
+    )
+
+    # 1. Splitting '+' labels, trimming, and deduplicating
+    split = split_and_normalize_labels([" Acne + Truncal Acne ", "acne", "Eczema +  Dry Discoid Eczema "])
+    assert split == ["Acne", "Truncal Acne", "Eczema", "Dry Discoid Eczema"]
+
+    # 2. LLM curation caps at 12 and falls back on invalid/error
+    many_items = [{"id": f"q{i}", "prompt": f"Question {i}?", "is_red_flag": False} for i in range(15)]
+    ok_resp = MagicMock()
+    ok_resp.raise_for_status.return_value = None
+    ok_resp.json.return_value = {"choices": [{"message": {"content": json.dumps(many_items)}}]}
+
+    client_mock = MagicMock()
+    client_mock.__aenter__ = AsyncMock(return_value=client_mock)
+    client_mock.__aexit__ = AsyncMock(return_value=None)
+    client_mock.post = AsyncMock(return_value=ok_resp)
+
+    with patch.object(settings, "LLM_API_KEY", "test-key"), patch(
+        "httpx.AsyncClient", return_value=client_mock
+    ):
+        curated = asyncio.run(curate_questions_with_llm(CURATED_SYMPTOM_KNOWLEDGE[:2], max_questions=12))
+    assert curated is not None and len(curated) == 12
+    assert curated[0]["options"] == ["Yes", "No", "Not sure", "Skip"]
+
+    # Invalid JSON -> returns None (static fallback)
+    bad_resp = MagicMock()
+    bad_resp.raise_for_status.return_value = None
+    bad_resp.json.return_value = {"choices": [{"message": {"content": "not-json"}}]}
+    client_mock.post = AsyncMock(return_value=bad_resp)
+    with patch.object(settings, "LLM_API_KEY", "test-key"), patch(
+        "httpx.AsyncClient", return_value=client_mock
+    ):
+        assert asyncio.run(curate_questions_with_llm(CURATED_SYMPTOM_KNOWLEDGE[:1])) is None
 
 
 def test_rag_remedies_safety_guard():
@@ -634,6 +679,51 @@ def test_qnnpack_engine_selection_logic():
         ):
             scs.torch.backends.quantized.engine = "qnnpack"
     assert q_no_qnnpack.engine == "none"
+
+
+def test_phase5b_label_splitting_and_llm_curation():
+    import asyncio
+    import json
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    from app.core.config import settings
+    from app.services.symptom_knowledge import (
+        CURATED_SYMPTOM_KNOWLEDGE,
+        curate_questions_with_llm,
+        split_and_normalize_labels,
+    )
+
+    # 1. Splitting '+' labels, trimming, and deduplicating
+    split = split_and_normalize_labels([" Acne + Truncal Acne ", "acne", "Eczema +  Dry Discoid Eczema "])
+    assert split == ["Acne", "Truncal Acne", "Eczema", "Dry Discoid Eczema"]
+
+    # 2. LLM curation caps at 12 and falls back on invalid/error
+    many_items = [{"id": f"q{i}", "prompt": f"Question {i}?", "is_red_flag": False} for i in range(15)]
+    ok_resp = MagicMock()
+    ok_resp.raise_for_status.return_value = None
+    ok_resp.json.return_value = {"choices": [{"message": {"content": json.dumps(many_items)}}]}
+
+    client_mock = MagicMock()
+    client_mock.__aenter__ = AsyncMock(return_value=client_mock)
+    client_mock.__aexit__ = AsyncMock(return_value=None)
+    client_mock.post = AsyncMock(return_value=ok_resp)
+
+    with patch.object(settings, "LLM_API_KEY", "test-key"), patch(
+        "httpx.AsyncClient", return_value=client_mock
+    ):
+        curated = asyncio.run(curate_questions_with_llm(CURATED_SYMPTOM_KNOWLEDGE[:2], max_questions=12))
+    assert curated is not None and len(curated) == 12
+    assert curated[0]["options"] == ["Yes", "No", "Not sure", "Skip"]
+
+    # Invalid JSON -> returns None (static fallback)
+    bad_resp = MagicMock()
+    bad_resp.raise_for_status.return_value = None
+    bad_resp.json.return_value = {"choices": [{"message": {"content": "not-json"}}]}
+    client_mock.post = AsyncMock(return_value=bad_resp)
+    with patch.object(settings, "LLM_API_KEY", "test-key"), patch(
+        "httpx.AsyncClient", return_value=client_mock
+    ):
+        assert asyncio.run(curate_questions_with_llm(CURATED_SYMPTOM_KNOWLEDGE[:1])) is None
 
 
 def test_rag_remedies_safety_guard():

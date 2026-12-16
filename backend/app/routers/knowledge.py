@@ -12,7 +12,11 @@ from ..schemas.schemas import (
     SymptomQuestionsRequest,
     SymptomQuestionsResponse,
 )
-from ..services.symptom_knowledge import get_symptom_knowledge_for_label
+from ..services.symptom_knowledge import (
+    curate_questions_with_llm,
+    get_symptom_knowledge_for_label,
+    split_and_normalize_labels,
+)
 
 router = APIRouter(prefix="/api/knowledge", tags=["Treatment & Natural Remedies"])
 
@@ -182,7 +186,7 @@ async def ask_knowledge_ai(
 
 
 @router.post("/symptom-questions", response_model=SymptomQuestionsResponse)
-def get_disease_symptom_questions(
+async def get_disease_symptom_questions(
     payload: SymptomQuestionsRequest,
     current_user: User = Depends(get_current_user),
 ):
@@ -190,7 +194,14 @@ def get_disease_symptom_questions(
     by_slug: dict[str, dict] = {}
     unsupported: list[str] = []
 
-    for label in payload.candidate_labels:
+    expanded_labels: list[str] = []
+    for raw_label in payload.candidate_labels:
+        if get_symptom_knowledge_for_label(raw_label) is not None:
+            expanded_labels.append(raw_label.strip())
+        else:
+            expanded_labels.extend(split_and_normalize_labels([raw_label]))
+
+    for label in expanded_labels:
         entry = get_symptom_knowledge_for_label(label)
         if entry is None:
             if label not in unsupported:
@@ -226,6 +237,16 @@ def get_disease_symptom_questions(
                 last_reviewed=entry["last_reviewed"],
             )
         )
+
+    if supported_conditions:
+        curated = await curate_questions_with_llm(
+            [item["entry"] for item in by_slug.values()],
+            max_questions=12,
+        )
+        if curated:
+            supported_conditions[0].questions = [SymptomQuestionItem(**q) for q in curated]
+            if any(q.is_red_flag for q in supported_conditions[0].questions):
+                has_red_flag = True
 
     return SymptomQuestionsResponse(
         supported_conditions=supported_conditions,

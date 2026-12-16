@@ -7,7 +7,31 @@ until reliable clinical knowledge is added and reviewed.
 
 from typing import Any, Dict, List, Optional
 
-STANDARD_YNU_OPTIONS = ["Yes", "No", "Not sure"]
+STANDARD_YNU_OPTIONS = ["Yes", "No", "Not sure", "Skip"]
+
+BROAD_FALLBACK_QUESTIONS: List[Dict[str, Any]] = [
+    {
+        "id": "broad_itching_pain",
+        "prompt": "Is the affected area itchy, painful, or tender to touch?",
+        "answer_type": "yes_no_unsure",
+        "options": STANDARD_YNU_OPTIONS,
+        "is_red_flag": False,
+    },
+    {
+        "id": "broad_spreading_change",
+        "prompt": "Is the rash or spot spreading, changing size, or changing color?",
+        "answer_type": "yes_no_unsure",
+        "options": STANDARD_YNU_OPTIONS,
+        "is_red_flag": False,
+    },
+    {
+        "id": "broad_oozing_fever",
+        "prompt": "Is there oozing, pus, bleeding, or fever?",
+        "answer_type": "yes_no_unsure",
+        "options": STANDARD_YNU_OPTIONS,
+        "is_red_flag": True,
+    },
+]
 
 CURATED_SYMPTOM_KNOWLEDGE: List[Dict[str, Any]] = [
     {
@@ -370,6 +394,20 @@ def _build_label_index() -> Dict[str, Dict[str, Any]]:
 _LABEL_INDEX = _build_label_index()
 
 
+def split_and_normalize_labels(labels: List[str]) -> List[str]:
+    """Split combined '+' labels, trim whitespace, and deduplicate case-insensitively."""
+    seen: set[str] = set()
+    result: List[str] = []
+    for raw in labels:
+        for part in str(raw or "").split("+"):
+            cleaned = part.strip()
+            low = cleaned.lower()
+            if cleaned and low not in seen:
+                seen.add(low)
+                result.append(cleaned)
+    return result
+
+
 def get_symptom_knowledge_for_label(label: str) -> Optional[Dict[str, Any]]:
     """Return curated symptom knowledge for a supported condition or model_1 label.
 
@@ -379,3 +417,72 @@ def get_symptom_knowledge_for_label(label: str) -> Optional[Dict[str, Any]]:
     if not key:
         return None
     return _LABEL_INDEX.get(key)
+
+
+async def curate_questions_with_llm(
+    supported_conditions: List[Dict[str, Any]],
+    max_questions: int = 12,
+) -> Optional[List[Dict[str, Any]]]:
+    """Optionally curate up to `max_questions` grounded questions via configured LLM.
+
+    Returns None when LLM_API_KEY is unset, request fails, or output is invalid.
+    """
+    import json
+    import httpx
+    from ..core.config import settings
+
+    api_key = (settings.LLM_API_KEY or "").strip()
+    if not api_key or not supported_conditions:
+        return None
+
+    grounded_items = []
+    for cond in supported_conditions:
+        for q in cond.get("questions", []):
+            grounded_items.append({
+                "id": q["id"],
+                "condition": cond["condition_name"],
+                "prompt": q["prompt"],
+                "is_red_flag": bool(q.get("is_red_flag", False)),
+            })
+
+    if not grounded_items:
+        return None
+
+    base_url = (settings.LLM_BASE_URL or "https://api.openai.com/v1").rstrip("/")
+    prompt = (
+        "Select and concisely phrase at most 12 patient-friendly yes/no questions from ONLY the "
+        "provided grounded items to help distinguish the candidate conditions. "
+        "Return a JSON array of objects with keys: id, prompt, is_red_flag.\n\n"
+        f"Grounded items:\n{json.dumps(grounded_items)}"
+    )
+
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.post(
+                f"{base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": settings.LLM_MODEL,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.1,
+                },
+            )
+            resp.raise_for_status()
+            content = resp.json()["choices"][0]["message"]["content"]
+            parsed = json.loads(content)
+            if not isinstance(parsed, list) or not parsed:
+                return None
+            curated: List[Dict[str, Any]] = []
+            for item in parsed[:max_questions]:
+                if not isinstance(item, dict) or not item.get("id") or not item.get("prompt"):
+                    return None
+                curated.append({
+                    "id": str(item["id"]),
+                    "prompt": str(item["prompt"]).strip(),
+                    "answer_type": "yes_no_unsure",
+                    "options": STANDARD_YNU_OPTIONS,
+                    "is_red_flag": bool(item.get("is_red_flag", False)),
+                })
+            return curated
+    except Exception:
+        return None

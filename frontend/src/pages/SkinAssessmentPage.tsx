@@ -96,6 +96,7 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
   const [lastCandidateLabels, setLastCandidateLabels] = useState<string[]>([]);
   const [remediesOpen, setRemediesOpen] = useState(false);
   const [remedyKnowledge, setRemedyKnowledge] = useState<DiseaseKnowledge | null>(null);
+  const [candidateKnowledgeMap, setCandidateKnowledgeMap] = useState<Record<string, DiseaseKnowledge>>({});
   const [remedyLoading, setRemedyLoading] = useState(false);
   const [remedyError, setRemedyError] = useState<string | null>(null);
 
@@ -103,6 +104,12 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
     const rank1 = assessmentRecord?.analysis_result?.predicted_condition;
     if (step !== 5 || !rank1) {
       setRemedyKnowledge(null);
+      setRemedyError(null);
+      setRemedyLoading(false);
+      return;
+    }
+    if (candidateKnowledgeMap[rank1]) {
+      setRemedyKnowledge(candidateKnowledgeMap[rank1]);
       setRemedyError(null);
       setRemedyLoading(false);
       return;
@@ -231,8 +238,21 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
       }
       setLastCandidateLabels(candidates);
       setConditionalAnswers({});
+      setCandidateKnowledgeMap({});
       if (candidates.length > 0) {
-        void loadCandidateQuestions(candidates);
+        void Promise.allSettled([
+          loadCandidateQuestions(candidates),
+          ...candidates.map((c) =>
+            fetchConditionKnowledge(c)
+              .then((data) => {
+                setCandidateKnowledgeMap((prev) => ({ ...prev, [c]: data }));
+                if (c === topCond) {
+                  setRemedyKnowledge(data);
+                }
+              })
+              .catch(() => {}),
+          ),
+        ]);
       } else {
         setCandidateQuestions(null);
         setQuestionsError(null);
@@ -587,7 +607,7 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                   {predictions.length > 0 && (
                     <div className="space-y-2">
                       <p className="text-xs font-semibold text-charcoal-700">
-                        Top {predictions.length} Candidate Predictions
+                        Top {Math.min(3, predictions.length)} Candidate Predictions
                       </p>
                       {predictions.slice(0, 3).map((pred, idx) => (
                         <div
@@ -815,12 +835,20 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                 <button type="button" onClick={() => setStep(3)} className="dv-btn-secondary">
                   <ArrowLeft className="h-4 w-4" /> Back
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSaveSymptoms}
-                  disabled={submitting}
-                  className="dv-btn-primary"
-                >
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(5)}
+                    className="dv-btn-outline text-xs sm:text-sm"
+                  >
+                    Skip to Results
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveSymptoms}
+                    disabled={submitting}
+                    className="dv-btn-primary"
+                  >
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" /> Saving...
@@ -831,6 +859,7 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                     </>
                   )}
                 </button>
+                </div>
               </div>
             </div>
           )}
@@ -1060,6 +1089,13 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(4)}
+                    className="dv-btn-secondary text-xs"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> Back to Symptoms
+                  </button>
                   {selectedCondition && (
                     <button
                       type="button"
