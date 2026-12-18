@@ -282,3 +282,45 @@ class SymptomQuestionsResponse(BaseModel):
     supported_conditions: List[ConditionSymptomQuestionsOut]
     unsupported_labels: List[str]
     has_red_flag_questions: bool
+
+
+class AdaptiveCandidateIn(BaseModel):
+    condition: str = Field(..., min_length=1)
+    score: float = Field(0.0, ge=0.0)
+
+
+class AdaptiveAnswerIn(BaseModel):
+    question_id: str = Field(..., min_length=1)
+    answer: str = Field(..., min_length=1)
+
+
+class AdaptiveStepRequest(BaseModel):
+    candidates: List[AdaptiveCandidateIn] = Field(..., min_length=1, max_length=5)
+    answers: List[AdaptiveAnswerIn] = []
+    body_part: Optional[str] = None
+    duration: Optional[str] = None
+    max_questions: int = Field(15, ge=1, le=20)
+    min_answers: int = Field(5, ge=1, le=15)
+
+
+class AdaptiveCandidateRankOut(BaseModel):
+    condition: str
+    condition_name: Optional[str] = None
+    supported: bool
+    relative_weight: float
+    supporting_question_ids: List[str] = []
+    conflicting_question_ids: List[str] = []
+
+
+class AdaptiveStepResponse(BaseModel):
+    next_question: Optional[SymptomQuestionItem] = None
+    ranked_candidates: List[AdaptiveCandidateRankOut] = []
+    questions_asked: int
+    questions_answered: int
+    max_questions: int
+    is_complete: bool
+    stop_reason: Optional[str] = None
+    knowledge_coverage: str
+    safety_warnings: List[str] = []
+    reported_red_flags: List[str] = []
+    candidate_watch_warnings: List[str] = []

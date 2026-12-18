@@ -20,16 +20,17 @@ import {
 import { useApp } from '../context/AppContext';
 import {
   createAssessment,
+  fetchAdaptiveStep,
   fetchConditionKnowledge,
-  fetchDiseaseSymptomQuestions,
   updateAssessmentSymptoms,
 } from '../services/backendApi';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
 import { BODY_PART_OPTIONS, DURATION_OPTIONS } from '../data/symptomQuestionnaire';
 import {
+  AdaptiveAnswerIn,
+  AdaptiveStepResponse,
   DiseaseKnowledge,
   SkinAssessmentRecord,
-  SymptomQuestionsResponse,
 } from '../types/dermavision';
 
 const CONCERN_CHOICES = [
@@ -51,7 +52,6 @@ const SYMPTOM_QUESTIONS = [
   { key: 'recurrent', label: 'Have you experienced this before?' },
 ] as const;
 
-const CHOICES = ['Yes', 'No', 'Not sure', 'Skip'];
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -88,12 +88,8 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
 
   const [bodyPart, setBodyPart] = useState<string>(BODY_PART_OPTIONS[0]);
   const [duration, setDuration] = useState<string>(DURATION_OPTIONS[1]);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers] = useState<Record<string, string>>({});
   const [conditionalAnswers, setConditionalAnswers] = useState<Record<string, string>>({});
-  const [candidateQuestions, setCandidateQuestions] = useState<SymptomQuestionsResponse | null>(null);
-  const [questionsLoading, setQuestionsLoading] = useState(false);
-  const [questionsError, setQuestionsError] = useState<string | null>(null);
-  const [lastCandidateLabels, setLastCandidateLabels] = useState<string[]>([]);
   const [remediesOpen, setRemediesOpen] = useState(false);
   const [remedyKnowledge, setRemedyKnowledge] = useState<DiseaseKnowledge | null>(null);
   const [candidateKnowledgeMap, setCandidateKnowledgeMap] = useState<Record<string, DiseaseKnowledge>>({});
@@ -124,7 +120,7 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
       })
       .finally(() => setRemedyLoading(false));
   }, [step, assessmentRecord?.analysis_result?.predicted_condition]);
-  const [otherSymptoms, setOtherSymptoms] = useState<string>('');
+  const [otherSymptoms] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -236,12 +232,14 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
         }
         if (candidates.length >= 5) break;
       }
-      setLastCandidateLabels(candidates);
       setConditionalAnswers({});
+      setAdaptiveAnswers([]);
+      setAdaptiveState(null);
+      setAdaptiveError(null);
+      setStep4Stage('body_part');
       setCandidateKnowledgeMap({});
       if (candidates.length > 0) {
         void Promise.allSettled([
-          loadCandidateQuestions(candidates),
           ...candidates.map((c) =>
             fetchConditionKnowledge(c)
               .then((data) => {
@@ -254,8 +252,7 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
           ),
         ]);
       } else {
-        setCandidateQuestions(null);
-        setQuestionsError(null);
+        setAdaptiveState(null);
       }
 
       if (isFirstTimeFlow) {
@@ -269,23 +266,53 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
     }
   };
 
-  const loadCandidateQuestions = async (labels: string[]) => {
-    if (labels.length === 0) return;
-    setQuestionsLoading(true);
-    setQuestionsError(null);
+  const [step4Stage, setStep4Stage] = useState<'body_part' | 'duration' | 'adaptive'>('body_part');
+  const [adaptiveAnswers, setAdaptiveAnswers] = useState<AdaptiveAnswerIn[]>([]);
+  const [adaptiveState, setAdaptiveState] = useState<AdaptiveStepResponse | null>(null);
+  const [adaptiveLoading, setAdaptiveLoading] = useState(false);
+  const [adaptiveError, setAdaptiveError] = useState<string | null>(null);
+
+  const runAdaptiveStep = async (
+    nextAnswers: AdaptiveAnswerIn[],
+    predsOverride?: { condition: string; confidence: number }[],
+    bodyPartOverride?: string,
+    durationOverride?: string,
+  ) => {
+    const sourcePreds = (predsOverride ?? predictions).slice(0, 5);
+    if (sourcePreds.length === 0) return;
+    setAdaptiveLoading(true);
+    setAdaptiveError(null);
     try {
-      const res = await fetchDiseaseSymptomQuestions(labels);
-      setCandidateQuestions(res);
+      const res = await fetchAdaptiveStep({
+        candidates: sourcePreds.map((p) => ({
+          condition: p.condition,
+          score: Number.isFinite(p.confidence) ? p.confidence : 0,
+        })),
+        answers: nextAnswers,
+        body_part: bodyPartOverride ?? bodyPart,
+        duration: durationOverride ?? duration,
+        max_questions: 15,
+        min_answers: 5,
+      });
+      setAdaptiveState(res);
     } catch (err) {
-      setCandidateQuestions(null);
-      setQuestionsError(
-        err instanceof Error
-          ? err.message
-          : 'Could not load condition-specific symptom questions.',
+      setAdaptiveError(
+        err instanceof Error ? err.message : 'Could not load adaptive symptom question.',
       );
     } finally {
-      setQuestionsLoading(false);
+      setAdaptiveLoading(false);
     }
+  };
+
+  const handleAdaptiveAnswer = (
+    questionId: string,
+    answer: 'Yes' | 'No' | 'Not sure' | 'Skip',
+  ) => {
+    if (adaptiveLoading) return;
+    const nextAnswers = [...adaptiveAnswers, { question_id: questionId, answer }];
+    setAdaptiveAnswers(nextAnswers);
+    setConditionalAnswers((prev) => ({ ...prev, [questionId]: answer }));
+    void runAdaptiveStep(nextAnswers);
   };
 
   const handleSaveSymptoms = async () => {
@@ -655,181 +682,174 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                 <Info className="h-4 w-4 text-tealcare-700 shrink-0 mt-0.5" />
                 <p>
                   Your symptom answers are saved with this assessment for your personal record and
-                  doctor review. They do <strong>not</strong> alter the visual model prediction.
+                  doctor review. They do <strong>not</strong> alter the raw visual-model prediction,
+                  but they contribute to your combined assessment ranking.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="dv-label">Which body part is affected?</label>
-                  <select
-                    value={bodyPart}
-                    onChange={(e) => setBodyPart(e.target.value)}
-                    className="dv-input"
-                  >
+              {step4Stage === 'body_part' && (
+                <div className="rounded-xl border border-sage-200 bg-sage-50/40 p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-sage-800">Question 1</span>
+                  </div>
+                  <p className="text-sm font-medium text-charcoal-900">
+                    Which body part is affected?
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {BODY_PART_OPTIONS.map((bp) => (
-                      <option key={bp} value={bp}>
+                      <button
+                        key={bp}
+                        type="button"
+                        onClick={() => {
+                          setBodyPart(bp);
+                          setStep4Stage('duration');
+                        }}
+                        className={`rounded-lg border px-3 py-2 text-xs text-left transition ${
+                          bodyPart === bp
+                            ? 'border-sage-600 bg-sage-100 text-sage-900 font-semibold'
+                            : 'border-warm-200 bg-white text-charcoal-800 hover:border-sage-300'
+                        }`}
+                      >
                         {bp}
-                      </option>
+                      </button>
                     ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="dv-label">How long have you noticed the problem?</label>
-                  <select
-                    value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                    className="dv-input"
-                  >
-                    {DURATION_OPTIONS.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {questionsLoading && (
-                <div className="rounded-xl border border-warm-200 bg-warm-50 p-4 flex items-center gap-2.5 text-xs text-charcoal-700">
-                  <Loader2 className="h-4 w-4 animate-spin text-sage-600" />
-                  Loading condition-specific symptom questions...
+                  </div>
                 </div>
               )}
 
-              {questionsError && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex items-center justify-between gap-3">
-                  <span>{questionsError} Using general symptom questions below.</span>
-                  <button
-                    type="button"
-                    onClick={() => void loadCandidateQuestions(lastCandidateLabels)}
-                    className="dv-btn-secondary py-1 px-2.5 text-xs shrink-0"
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
-
-              {candidateQuestions && candidateQuestions.supported_conditions.length > 0 && (
-                <div className="space-y-4">
-                  {candidateQuestions.supported_conditions.map((cond) => (
-                    <div
-                      key={cond.condition_slug}
-                      className="rounded-xl border border-sage-200 bg-sage-50/40 p-4 space-y-3"
+              {step4Stage === 'duration' && (
+                <div className="rounded-xl border border-sage-200 bg-sage-50/40 p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-sage-800">Question 2</span>
+                    <button
+                      type="button"
+                      onClick={() => setStep4Stage('body_part')}
+                      className="text-xs text-charcoal-600 hover:text-charcoal-900 underline"
                     >
+                      Back
+                    </button>
+                  </div>
+                  <p className="text-sm font-medium text-charcoal-900">
+                    How long have you noticed the problem?
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {DURATION_OPTIONS.map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => {
+                          setDuration(d);
+                          setStep4Stage('adaptive');
+                          void runAdaptiveStep(adaptiveAnswers, undefined, bodyPart, d);
+                        }}
+                        className={`rounded-lg border px-3 py-2 text-xs text-left transition ${
+                          duration === d
+                            ? 'border-sage-600 bg-sage-100 text-sage-900 font-semibold'
+                            : 'border-warm-200 bg-white text-charcoal-800 hover:border-sage-300'
+                        }`}
+                      >
+                        {d}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {step4Stage === 'adaptive' && (
+                <div className="space-y-4">
+                  {adaptiveError && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 flex items-center justify-between gap-3">
+                      <span>{adaptiveError}</span>
+                      <button
+                        type="button"
+                        onClick={() => void runAdaptiveStep(adaptiveAnswers)}
+                        className="dv-btn-secondary py-1 px-2.5 text-xs shrink-0"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
+
+                  {adaptiveLoading && !adaptiveState && (
+                    <div className="rounded-xl border border-sage-200 bg-sage-50/40 p-5 flex items-center gap-2.5 text-xs text-charcoal-700">
+                      <Loader2 className="h-4 w-4 animate-spin text-sage-600" />
+                      Preparing your next symptom question...
+                    </div>
+                  )}
+
+                  {adaptiveState && (
+                    <div className="rounded-xl border border-sage-200 bg-sage-50/40 p-5 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <h4 className="text-xs sm:text-sm font-semibold text-charcoal-900">
-                            Questions for {cond.condition_name}
-                          </h4>
-                          <p className="text-[11px] text-charcoal-600">
-                            Matched candidate: {cond.matched_labels.join(', ')} • Source: {cond.source_name}
-                          </p>
-                        </div>
+                        <span className="text-xs font-semibold text-sage-800">
+                          {adaptiveState.is_complete
+                            ? adaptiveState.stop_reason === 'insufficient_knowledge' ||
+                              adaptiveState.knowledge_coverage === 'insufficient'
+                              ? 'Insufficient symptom knowledge to narrow further'
+                              : 'Symptom assessment complete'
+                            : `Question ${3 + adaptiveState.questions_asked}`}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={adaptiveLoading}
+                          onClick={() => {
+                            if (adaptiveAnswers.length > 0) {
+                              const prevAnswers = adaptiveAnswers.slice(0, -1);
+                              setAdaptiveAnswers(prevAnswers);
+                              void runAdaptiveStep(prevAnswers);
+                            } else {
+                              setStep4Stage('duration');
+                            }
+                          }}
+                          className="text-xs text-charcoal-600 hover:text-charcoal-900 underline disabled:opacity-50"
+                        >
+                          Back
+                        </button>
                       </div>
 
-                      {cond.warning_signs.length > 0 && (
-                        <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-2.5 text-[11px] text-amber-900">
-                          <span className="font-semibold">Warning signs to watch for: </span>
-                          {cond.warning_signs.join('; ')}
+                      {!adaptiveState.is_complete && adaptiveState.next_question ? (
+                        <div className="space-y-3">
+                          <p className="text-sm font-medium text-charcoal-900">
+                            {adaptiveState.next_question.prompt}
+                          </p>
+                          {adaptiveState.next_question.is_red_flag && (
+                            <span className="inline-block rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800">
+                              Important safety question
+                            </span>
+                          )}
+                          <div className="flex flex-wrap gap-2">
+                            {(['Yes', 'No', 'Not sure', 'Skip'] as const).map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                disabled={adaptiveLoading}
+                                onClick={() =>
+                                  handleAdaptiveAnswer(adaptiveState.next_question!.id, opt)
+                                }
+                                className="dv-btn-secondary py-1.5 px-3 text-xs disabled:opacity-50"
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {adaptiveState.stop_reason === 'insufficient_knowledge' ||
+                          adaptiveState.knowledge_coverage === 'insufficient' ? (
+                            <p className="text-xs text-amber-900">
+                              There is insufficient documented symptom knowledge to narrow down these candidates further. Click <strong>Save &amp; Continue</strong> below to review your results.
+                            </p>
+                          ) : (
+                            <p className="text-xs text-charcoal-700">
+                              Thank you. Click <strong>Save &amp; Continue</strong> below to review your combined visual and symptom summary.
+                            </p>
+                          )}
                         </div>
                       )}
-
-                      <div className="space-y-2.5">
-                        {cond.questions.map((q) => (
-                          <div
-                            key={q.id}
-                            className="rounded-lg border border-warm-200 bg-white p-3 space-y-2"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="text-xs sm:text-sm font-medium text-charcoal-900">
-                                {q.prompt}
-                              </p>
-                              {q.is_red_flag && (
-                                <span className="shrink-0 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
-                                  Urgent check
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              {q.options.map((opt) => {
-                                const selected = conditionalAnswers[q.id] === opt;
-                                return (
-                                  <button
-                                    key={opt}
-                                    type="button"
-                                    onClick={() =>
-                                      setConditionalAnswers((prev) => ({
-                                        ...prev,
-                                        [q.id]: opt,
-                                      }))
-                                    }
-                                    className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors ${
-                                      selected
-                                        ? 'bg-sage-600 text-white border-sage-600'
-                                        : 'bg-white text-charcoal-700 border-warm-200 hover:border-sage-300'
-                                    }`}
-                                  >
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
-
-              {candidateQuestions && candidateQuestions.unsupported_labels.length > 0 && (
-                <div className="rounded-xl border border-warm-200 bg-warm-50 p-3 text-xs text-charcoal-700">
-                  Condition-specific curated questions are not yet available for:{' '}
-                  <span className="font-medium">
-                    {candidateQuestions.unsupported_labels.join(', ')}
-                  </span>
-                  . Please complete the general symptom questions below.
-                </div>
-              )}
-
-              <div className="space-y-3">
-                {SYMPTOM_QUESTIONS.map((q) => (
-                  <div key={q.key} className="rounded-xl border border-warm-200 bg-warm-50/40 p-3.5 space-y-2">
-                    <p className="text-xs sm:text-sm font-medium text-charcoal-900">{q.label}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {CHOICES.map((ch) => {
-                        const selected = answers[q.key] === ch;
-                        return (
-                          <button
-                            key={ch}
-                            type="button"
-                            onClick={() => setAnswers((prev) => ({ ...prev, [q.key]: ch }))}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors ${
-                              selected
-                                ? 'bg-sage-600 text-white border-sage-600'
-                                : 'bg-white text-charcoal-700 border-warm-200 hover:border-sage-300'
-                            }`}
-                          >
-                            {ch}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div>
-                <label className="dv-label">Optional additional details</label>
-                <textarea
-                  rows={2}
-                  value={otherSymptoms}
-                  onChange={(e) => setOtherSymptoms(e.target.value)}
-                  placeholder="Any other details you would like to note..."
-                  className="dv-input"
-                />
-              </div>
 
               <div className="flex items-center justify-between pt-2">
                 <button type="button" onClick={() => setStep(3)} className="dv-btn-secondary">
@@ -875,6 +895,95 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                   Select a candidate condition below to explore general care guidance or natural remedies.
                 </p>
               </div>
+
+              {adaptiveState && adaptiveState.ranked_candidates.length > 0 && (
+                <div className="rounded-xl border border-sage-200 bg-sage-50/50 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-sage-800">
+                      Combined Visual &amp; Symptom Summary
+                    </h3>
+                    <span className="text-[11px] text-charcoal-500">
+                      Not a confirmed diagnosis
+                    </span>
+                  </div>
+
+                  {(adaptiveState.reported_red_flags?.length ?? 0) > 0 && (
+                    <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 space-y-1">
+                      <p className="text-xs font-semibold text-rose-900 flex items-center gap-1.5">
+                        <AlertTriangle className="h-3.5 w-3.5 text-rose-700" />
+                        Red Flags You Reported
+                      </p>
+                      <ul className="list-disc pl-4 text-xs text-rose-900 space-y-0.5">
+                        {adaptiveState.reported_red_flags!.map((w, i) => (
+                          <li key={i}>{w}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {(adaptiveState.candidate_watch_warnings?.length ?? 0) > 0 && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-1">
+                      <p className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
+                        Warning Signs to Watch For
+                      </p>
+                      <ul className="list-disc pl-4 text-xs text-amber-900 space-y-0.5">
+                        {adaptiveState.candidate_watch_warnings!.map((w, i) => (
+                          <li key={i}>{w}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {adaptiveState.knowledge_coverage === 'insufficient' && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                      Symptom knowledge is incomplete for one or more candidates. Please consult a healthcare professional.
+                    </div>
+                  )}
+
+                  <div className="rounded-lg border border-sage-200 bg-white p-4 space-y-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-sage-700">
+                      Top Predicted Condition
+                    </p>
+                    <p className="text-[21px] leading-snug font-bold text-charcoal-900">
+                      {adaptiveState.ranked_candidates[0].condition}
+                    </p>
+                    <p className="text-[11px] text-charcoal-500">
+                      AI prediction — not a confirmed medical diagnosis.
+                    </p>
+                    {adaptiveState.ranked_candidates[0].supporting_question_ids.length > 0 && (
+                      <p className="text-xs text-emerald-800">
+                        <strong>Supporting symptom answers:</strong>{' '}
+                        {adaptiveState.ranked_candidates[0].supporting_question_ids.length}
+                      </p>
+                    )}
+                    {adaptiveState.ranked_candidates[0].conflicting_question_ids.length > 0 && (
+                      <p className="text-xs text-amber-800">
+                        <strong>Conflicting symptom answers:</strong>{' '}
+                        {adaptiveState.ranked_candidates[0].conflicting_question_ids.length}
+                      </p>
+                    )}
+                  </div>
+
+                  {adaptiveState.ranked_candidates.length > 1 && (
+                    <div className="space-y-1">
+                      <p className="text-[11px] font-semibold text-charcoal-700">
+                        Other Plausible Candidates:
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {adaptiveState.ranked_candidates.slice(1).map((c) => (
+                          <span
+                            key={c.condition}
+                            className="rounded-full border border-warm-200 bg-white px-2.5 py-0.5 text-[11px] text-charcoal-700"
+                          >
+                            {c.condition}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {assessmentRecord?.alignment && (
                 <div className="rounded-xl border border-warm-200 bg-warm-50/70 p-4 space-y-3">

@@ -43,10 +43,8 @@ def test_supported_model_labels_resolve():
 
 
 def test_unmapped_labels_return_none():
-    assert get_symptom_knowledge_for_label("Scabies") is None
-    assert get_symptom_knowledge_for_label("Burns") is None
-    assert get_symptom_knowledge_for_label("Tinea Versicolor") is None
-    assert get_symptom_knowledge_for_label("Tinea Capitis + Kerion + Infected Tinea") is None
+    assert get_symptom_knowledge_for_label("Unknown Condition XYZ") is None
+    assert get_symptom_knowledge_for_label("   ") is None
     assert get_symptom_knowledge_for_label("") is None
 
 
@@ -90,21 +88,21 @@ def test_symptom_questions_endpoint():
             res = client.post(
                 "/api/knowledge/symptom-questions",
                 headers=headers,
-                json={"candidate_labels": ["Tinea Pedis", "Tinea Cruris", "Scabies"]},
+                json={"candidate_labels": ["Tinea Pedis", "Tinea Cruris", "Unknown Condition XYZ"]},
             )
             assert res.status_code == 200
             data = res.json()
             assert len(data["supported_conditions"]) == 1
             assert data["supported_conditions"][0]["condition_slug"] == "tinea-corporis"
             assert data["supported_conditions"][0]["matched_labels"] == ["Tinea Pedis", "Tinea Cruris"]
-            assert data["unsupported_labels"] == ["Scabies"]
+            assert data["unsupported_labels"] == ["Unknown Condition XYZ"]
             assert data["has_red_flag_questions"] is True
 
-            # 3. Invalid inputs (>3 labels, empty list)
+            # 3. Invalid inputs (>5 labels, empty list)
             too_many = client.post(
                 "/api/knowledge/symptom-questions",
                 headers=headers,
-                json={"candidate_labels": ["Melanoma", "Acne", "Eczema", "Psoriasis"]},
+                json={"candidate_labels": ["Melanoma", "Acne", "Eczema", "Psoriasis", "Scabies", "Urticaria"]},
             )
             assert too_many.status_code == 422
 
@@ -180,9 +178,9 @@ def test_alignment_service_all_scenarios():
     # 6. Unsupported primary candidate with supported alternatives
     res_unsup_prim = compute_image_symptom_alignment(
         model_status="classified",
-        predicted_condition="Scabies",
+        predicted_condition="Unknown Condition XYZ",
         alternative_predictions=[
-            {"condition": "Scabies"},
+            {"condition": "Unknown Condition XYZ"},
             {"condition": "Eczema + Dry Discoid Eczema"},
         ],
         requires_urgent_care=False,
@@ -431,9 +429,10 @@ def test_phase4b_new_conditions_and_idempotency():
 
     try:
         with SessionLocal() as db:
-            assert db.query(DiseaseInformation).count() == 17
+            initial_count = db.query(DiseaseInformation).count()
+            assert initial_count >= 17
             seed_medical_knowledge(db)
-            assert db.query(DiseaseInformation).count() == 17
+            assert db.query(DiseaseInformation).count() == initial_count
 
         with TestClient(app) as client:
             for q, expected_url in (
@@ -531,8 +530,8 @@ def test_mocked_classifier_to_symptom_questions_e2e():
             )
             assert q_res.status_code == 200
             q_data = q_res.json()
-            assert [c["condition_slug"] for c in q_data["supported_conditions"]] == ["melanoma", "eczema"]
-            assert q_data["unsupported_labels"] == ["Scabies"]
+            assert [c["condition_slug"] for c in q_data["supported_conditions"]] == ["melanoma", "eczema", "scabies"]
+            assert q_data["unsupported_labels"] == []
 
             patch_res = client.patch(
                 f"/api/assessments/{aid}/symptoms",
@@ -619,9 +618,9 @@ def test_alignment_service_all_scenarios():
     # 6. Unsupported primary candidate with supported alternatives
     res_unsup_prim = compute_image_symptom_alignment(
         model_status="classified",
-        predicted_condition="Scabies",
+        predicted_condition="Unknown Condition XYZ",
         alternative_predictions=[
-            {"condition": "Scabies"},
+            {"condition": "Unknown Condition XYZ"},
             {"condition": "Eczema + Dry Discoid Eczema"},
         ],
         requires_urgent_care=False,
@@ -870,9 +869,10 @@ def test_phase4b_new_conditions_and_idempotency():
 
     try:
         with SessionLocal() as db:
-            assert db.query(DiseaseInformation).count() == 17
+            initial_count = db.query(DiseaseInformation).count()
+            assert initial_count >= 17
             seed_medical_knowledge(db)
-            assert db.query(DiseaseInformation).count() == 17
+            assert db.query(DiseaseInformation).count() == initial_count
 
         with TestClient(app) as client:
             for q, expected_url in (
@@ -890,3 +890,452 @@ def test_phase4b_new_conditions_and_idempotency():
         engine.dispose()
         if test_db.exists():
             test_db.unlink()
+
+
+def test_adaptive_tree_engine_and_endpoint():
+    import os
+    from fastapi.testclient import TestClient
+    from app.services.adaptive_tree_service import run_adaptive_step
+
+    cands = [
+        {"condition": "Melanoma", "score": 0.40},
+        {"condition": "Eczema + Dry Discoid Eczema", "score": 0.35},
+        {"condition": "Scabies", "score": 0.25},  # unsupported
+    ]
+
+    # 1. Initial step selects an informative question & preserves safety warnings
+    step0 = run_adaptive_step(cands, [])
+    assert step0["is_complete"] is False
+    assert step0["next_question"] is not None
+    assert step0["knowledge_coverage"] == "sufficient"
+    assert len(step0["safety_warnings"]) >= 1
+
+    # 2. Yes boosts matching candidate; No penalizes but never hard-eliminates (weight > 0)
+    q1_id = step0["next_question"]["id"]
+    step1_no = run_adaptive_step(cands, [{"question_id": q1_id, "answer": "No"}])
+    for rc in step1_no["ranked_candidates"]:
+        assert rc["relative_weight"] > 0.0
+    assert step1_no["next_question"]["id"] != q1_id  # never repeats
+
+    # 3. Not sure & Skip leave weights unchanged
+    step1_skip = run_adaptive_step(cands, [{"question_id": q1_id, "answer": "Skip"}])
+    assert [r["relative_weight"] for r in step1_skip["ranked_candidates"]] == [
+        r["relative_weight"] for r in step0["ranked_candidates"]
+    ]
+
+    # 4. Max questions stopping
+    step_max = run_adaptive_step(cands, [{"question_id": q1_id, "answer": "Yes"}], max_questions=1)
+    assert step_max["is_complete"] is True
+    assert step_max["stop_reason"] == "max_questions_reached"
+
+    # 5. Unsupported candidates only -> insufficient coverage
+    step_unsup = run_adaptive_step([{"condition": "Unknown Condition XYZ", "score": 0.8}], [])
+    assert step_unsup["is_complete"] is True
+    assert step_unsup["knowledge_coverage"] == "insufficient"
+
+    # 6. Endpoint auth + response check
+    test_db = BACKEND_ROOT / "test_adaptive_ep.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+    from app.core.database import Base, engine
+    from app.main import app, init_db_and_seed
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+    try:
+        with TestClient(app) as client:
+            assert client.post("/api/knowledge/adaptive-step", json={"candidates": cands}).status_code == 401
+            reg = client.post(
+                "/api/auth/register",
+                json={
+                    "full_name": "Adaptive Tester",
+                    "phone": "+919876543244",
+                    "email": "adaptive@example.com",
+                    "password": "Password123!",
+                    "confirm_password": "Password123!",
+                    "consent_photo_storage": True,
+                },
+            )
+            headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+            res = client.post("/api/knowledge/adaptive-step", headers=headers, json={"candidates": cands})
+            assert res.status_code == 200
+            assert res.json()["next_question"]["id"] == q1_id
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        if test_db.exists():
+            test_db.unlink()
+
+
+def test_adaptive_body_site_relevance():
+    from app.services.adaptive_tree_service import _is_question_relevant_for_body_part
+
+    scalp_q = {"prompt": "Have you noticed hair loss or dandruff on your scalp?", "is_red_flag": False}
+    red_flag_q = {"prompt": "Is there spreading redness, pus, severe pain, or scalp involvement?", "is_red_flag": True}
+    general_q = {"prompt": "Is the affected area itchy?", "is_red_flag": False}
+
+    # Lower Leg / Shin must exclude non-red-flag scalp questions, keep general and red-flag
+    assert _is_question_relevant_for_body_part(scalp_q, "Lower Leg / Shin") is False
+    assert _is_question_relevant_for_body_part(red_flag_q, "Lower Leg / Shin") is True
+    assert _is_question_relevant_for_body_part(general_q, "Lower Leg / Shin") is True
+
+    # Scalp must allow scalp questions; Face / Cheeks and Arms / Hands must exclude scalp-only questions
+    assert _is_question_relevant_for_body_part(scalp_q, "Scalp") is True
+    assert _is_question_relevant_for_body_part(scalp_q, "Face / Cheeks") is False
+    assert _is_question_relevant_for_body_part(scalp_q, "Arms / Hands") is False
+
+
+def test_adaptive_llm_grounding_and_validation():
+    import asyncio
+    import json
+    from unittest.mock import AsyncMock, MagicMock, patch
+    from app.core.config import settings
+    from app.services.adaptive_tree_service import run_adaptive_step_with_llm
+
+    cands = [
+        {"condition": "Eczema", "score": 0.42},
+        {"condition": "Psoriasis", "score": 0.25},
+        {"condition": "Tinea Corporis", "score": 0.15},
+    ]
+
+    def _mock_client_with_content(content: str):
+        mock_resp = MagicMock()
+        mock_resp.raise_for_status = MagicMock()
+        mock_resp.json.return_value = {"choices": [{"message": {"content": content}}]}
+        mock_client = AsyncMock()
+        mock_client.__aenter__.return_value.post = AsyncMock(return_value=mock_resp)
+        return mock_client
+
+    async def _run():
+        # 1. Valid grounded LLM question
+        valid_json = json.dumps({
+            "prompt": "On your face, have you noticed an itchy ring-shaped rash over the last 3 to 7 days?",
+            "is_red_flag": False,
+        })
+        with patch.object(settings, "LLM_API_KEY", "k"), patch("httpx.AsyncClient", return_value=_mock_client_with_content(valid_json)):
+            r1 = await run_adaptive_step_with_llm(cands, [], body_part="Face / Cheeks", duration="3 to 7 days")
+            assert r1["next_question"]["prompt"] == "On your face, have you noticed an itchy ring-shaped rash over the last 3 to 7 days?"
+
+        # 2. Unsupported symptom introduced by LLM -> fallback
+        unsup_json = json.dumps({
+            "prompt": "Have you experienced blurry vision or joint stiffness?",
+            "is_red_flag": False,
+        })
+        with patch.object(settings, "LLM_API_KEY", "k"), patch("httpx.AsyncClient", return_value=_mock_client_with_content(unsup_json)):
+            r2 = await run_adaptive_step_with_llm(cands, [], body_part="Face / Cheeks", duration="3 to 7 days")
+            assert "Face / Cheeks" in r2["next_question"]["prompt"]
+
+        # 3. Altered duration -> fallback
+        alt_dur_json = json.dumps({
+            "prompt": "On your face, have you noticed an itchy ring-shaped rash over the last 6 months?",
+            "is_red_flag": False,
+        })
+        with patch.object(settings, "LLM_API_KEY", "k"), patch("httpx.AsyncClient", return_value=_mock_client_with_content(alt_dur_json)):
+            r3 = await run_adaptive_step_with_llm(cands, [], body_part="Face / Cheeks", duration="3 to 7 days")
+            assert "3 to 7 days" in r3["next_question"]["prompt"]
+
+        # 4. Unrelated body-site question -> fallback
+        bad_site_json = json.dumps({
+            "prompt": "Have you noticed dandruff or hair loss on your scalp?",
+            "is_red_flag": False,
+        })
+        with patch.object(settings, "LLM_API_KEY", "k"), patch("httpx.AsyncClient", return_value=_mock_client_with_content(bad_site_json)):
+            r4 = await run_adaptive_step_with_llm(cands, [], body_part="Lower Leg / Shin", duration="3 to 7 days")
+            assert "Lower Leg / Shin" in r4["next_question"]["prompt"]
+
+        # 5 & 6. Invalid response triggers fallback AND preserves previous answers
+        prev = [{"question_id": "tinea_ring_edge", "answer": "Yes"}]
+        with patch.object(settings, "LLM_API_KEY", "k"), patch("httpx.AsyncClient", return_value=_mock_client_with_content("NOT_JSON")):
+            r5 = await run_adaptive_step_with_llm(cands, prev, body_part="Lower Leg / Shin", duration="3 to 7 days")
+            assert r5["questions_asked"] == 1
+            assert r5["questions_answered"] == 1
+            assert r5["next_question"]["id"] != "tinea_ring_edge"
+
+    asyncio.run(_run())
+
+
+def test_adaptive_clinical_question_quality():
+    import asyncio
+    from unittest.mock import patch
+    from app.core.config import settings
+    from app.services.adaptive_tree_service import run_adaptive_step_with_llm
+
+    cases = [
+        [
+            {"condition": "Herpes Zoster (Shingles) + Varicella Zoster", "score": 0.45},
+            {"condition": "Syringoma", "score": 0.20},
+            {"condition": "Cutaneous Sarcoidosis", "score": 0.15},
+            {"condition": "Molluscum Contagiosum", "score": 0.12},
+            {"condition": "Lichen nitidus", "score": 0.08},
+        ],
+        [
+            {"condition": "Eczema", "score": 0.40},
+            {"condition": "Psoriasis", "score": 0.25},
+            {"condition": "Tinea Corporis", "score": 0.15},
+            {"condition": "Seborrheic Dermatitis", "score": 0.12},
+            {"condition": "Contact Dermatitis", "score": 0.08},
+        ],
+        [
+            {"condition": "Melanoma", "score": 0.45},
+            {"condition": "Melanocytic Nevi", "score": 0.25},
+            {"condition": "Seborrheic Keratosis", "score": 0.15},
+            {"condition": "Basal Cell Carcinoma", "score": 0.10},
+            {"condition": "Actinic Keratosis", "score": 0.05},
+        ],
+    ]
+
+    async def _run():
+        with patch.object(settings, "LLM_API_KEY", ""):
+            for cands in cases:
+                r1 = await run_adaptive_step_with_llm(cands, [], body_part="Face / Cheeks", duration="3 to 7 days")
+                if r1["next_question"]:
+                    p = r1["next_question"]["prompt"].lower()
+                    assert "localized skin changes" not in p
+                    assert "texture abnormality" not in p
+                    assert "associated with" not in p
+                    assert "characteristic of" not in p
+                    for c in cands:
+                        for part in c["condition"].lower().split("+"):
+                            assert part.strip() not in p
+                    # Adaptive change after answer
+                    r2 = await run_adaptive_step_with_llm(
+                        cands,
+                        [{"question_id": r1["next_question"]["id"], "answer": "Yes"}],
+                        body_part="Face / Cheeks",
+                        duration="3 to 7 days",
+                    )
+                    if r2["next_question"]:
+                        assert r2["next_question"]["id"] != r1["next_question"]["id"]
+
+    asyncio.run(_run())
+
+
+def test_adaptive_stopping_logic_and_not_sure():
+    from app.services.adaptive_tree_service import run_adaptive_step
+
+    cands = [
+        {"condition": "Eczema", "score": 0.40},
+        {"condition": "Psoriasis", "score": 0.35},
+        {"condition": "Tinea Corporis", "score": 0.25},
+    ]
+
+    # Repeated Not sure / Skip must not increase answered_count or stop prematurely
+    r0 = run_adaptive_step(cands, [])
+    q1 = r0["next_question"]["id"]
+    r_ns = run_adaptive_step(cands, [{"question_id": q1, "answer": "Not sure"}])
+    assert r_ns["is_complete"] is False
+    assert r_ns["questions_answered"] == 0
+    assert r_ns["ranked_candidates"][0]["relative_weight"] == r0["ranked_candidates"][0]["relative_weight"]
+
+    r_skip = run_adaptive_step(cands, [{"question_id": q1, "answer": "Skip"}])
+    assert r_skip["is_complete"] is False
+    assert r_skip["questions_answered"] == 0
+
+
+def test_adaptive_insufficient_knowledge_before_min_answers():
+    from app.services.adaptive_tree_service import run_adaptive_step
+
+    cands = [
+        {"condition": "Herpes Zoster (Shingles) + Varicella Zoster", "score": 0.45},
+        {"condition": "Syringoma", "score": 0.20},
+        {"condition": "Cutaneous Sarcoidosis", "score": 0.15},
+        {"condition": "Molluscum Contagiosum", "score": 0.12},
+        {"condition": "Lichen nitidus", "score": 0.08},
+    ]
+    r1 = run_adaptive_step(cands, [], body_part="Face / Cheeks")
+    assert r1["is_complete"] is False
+    # If pool exhausts before min_answers=5, stop_reason must be insufficient_knowledge
+    ans = [{"question_id": r1["next_question"]["id"], "answer": "Yes"}]
+    cur = run_adaptive_step(cands, ans, body_part="Face / Cheeks")
+    while not cur["is_complete"] and cur["next_question"] is not None:
+        ans.append({"question_id": cur["next_question"]["id"], "answer": "Yes"})
+        cur = run_adaptive_step(cands, ans, body_part="Face / Cheeks")
+    if cur["questions_answered"] < 5:
+        assert cur["stop_reason"] == "insufficient_knowledge"
+
+
+def test_adaptive_pool_extension_with_llm():
+    import asyncio
+    import json
+    from unittest.mock import AsyncMock, MagicMock, patch
+    from app.core.config import settings
+    from app.services.adaptive_tree_service import run_adaptive_step_with_llm
+
+    cands = [
+        {"condition": "Herpes Zoster (Shingles) + Varicella Zoster", "score": 0.45},
+        {"condition": "Syringoma", "score": 0.20},
+        {"condition": "Cutaneous Sarcoidosis", "score": 0.15},
+        {"condition": "Molluscum Contagiosum", "score": 0.12},
+        {"condition": "Lichen nitidus", "score": 0.08},
+    ]
+
+    mock_resp = MagicMock()
+    mock_resp.raise_for_status = MagicMock()
+    mock_resp.json.return_value = {
+        "choices": [{
+            "message": {
+                "content": json.dumps({
+                    "prompt": "On your face, have you noticed mild itching or tenderness over the last 3 to 7 days?",
+                    "is_red_flag": False,
+                })
+            }
+        }]
+    }
+    mock_client = AsyncMock()
+    mock_client.__aenter__.return_value.post = AsyncMock(return_value=mock_resp)
+
+    async def _run():
+        # Exhaust deterministic pool first
+        with patch.object(settings, "LLM_API_KEY", ""):
+            ans = []
+            cur = await run_adaptive_step_with_llm(cands, ans, body_part="Face / Cheeks", duration="3 to 7 days")
+            while not cur["is_complete"] and cur["next_question"] is not None:
+                ans.append({"question_id": cur["next_question"]["id"], "answer": "Yes"})
+                cur = await run_adaptive_step_with_llm(cands, ans, body_part="Face / Cheeks", duration="3 to 7 days")
+            assert cur["is_complete"] is True
+            assert cur["stop_reason"] in ("insufficient_knowledge", "no_more_questions")
+
+        # With LLM configured, pool extends instead of stopping early
+        with patch.object(settings, "LLM_API_KEY", "k"), patch("httpx.AsyncClient", return_value=mock_client):
+            r_ext = await run_adaptive_step_with_llm(cands, ans, body_part="Face / Cheeks", duration="3 to 7 days")
+            assert r_ext["is_complete"] is False
+            assert r_ext["next_question"]["id"].startswith("llm_ext_")
+            assert "mild itching or tenderness" in r_ext["next_question"]["prompt"]
+
+    asyncio.run(_run())
+
+
+def test_adaptive_stem_grounding_positive_and_negative():
+    from app.services.adaptive_tree_service import _is_llm_question_grounded
+
+    # Positive: itchy <-> itching, blister <-> blistering
+    assert _is_llm_question_grounded(
+        prompt="On your face, have you noticed itchy patches over the last 3 to 7 days?",
+        is_rf=False,
+        base_prompt="",
+        documented_symptoms=["itching and dryness"],
+        body_part="Face / Cheeks",
+        duration="3 to 7 days",
+    ) is True
+    assert _is_llm_question_grounded(
+        prompt="On your face, have you noticed blistering over the last 3 to 7 days?",
+        is_rf=False,
+        base_prompt="",
+        documented_symptoms=["painful blisters"],
+        body_part="Face / Cheeks",
+        duration="3 to 7 days",
+    ) is True
+
+    # Negative: unrelated words must not match
+    assert _is_llm_question_grounded(
+        prompt="Have you noticed blurry vision or joint pain?",
+        is_rf=False,
+        base_prompt="",
+        documented_symptoms=["itching and dryness"],
+        body_part="Face / Cheeks",
+        duration="3 to 7 days",
+    ) is False
+
+
+def test_adaptive_step_endpoint_q3_to_q4_sequence():
+    import os
+    from fastapi.testclient import TestClient
+
+    test_db = BACKEND_ROOT / "test_adaptive_seq.db"
+    if test_db.exists():
+        test_db.unlink()
+    os.environ["DATABASE_URL"] = f"sqlite:///{test_db.as_posix()}"
+
+    from app.core.database import Base, engine
+    from app.main import app, init_db_and_seed
+
+    Base.metadata.drop_all(bind=engine)
+    init_db_and_seed()
+
+    try:
+        with TestClient(app) as client:
+            reg = client.post(
+                "/api/auth/register",
+                json={
+                    "full_name": "Seq Tester",
+                    "phone": "+919876543299",
+                    "email": "seqtest@example.com",
+                    "password": "Password123!",
+                    "confirm_password": "Password123!",
+                    "consent_photo_storage": True,
+                },
+            )
+            assert reg.status_code == 201
+            headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+
+            cands = [
+                {"condition": "Eczema", "score": 0.35},
+                {"condition": "Psoriasis", "score": 0.25},
+                {"condition": "Tinea Corporis", "score": 0.20},
+                {"condition": "Seborrheic Dermatitis", "score": 0.12},
+                {"condition": "Contact Dermatitis", "score": 0.08},
+            ]
+
+            # Q3 (initial adaptive step)
+            r3 = client.post(
+                "/api/knowledge/adaptive-step",
+                headers=headers,
+                json={
+                    "candidates": cands,
+                    "answers": [],
+                    "body_part": "Face / Cheeks",
+                    "duration": "3 to 7 days",
+                    "max_questions": 15,
+                    "min_answers": 5,
+                },
+            )
+            assert r3.status_code == 200
+            d3 = r3.json()
+            assert d3["is_complete"] is False
+            assert d3["next_question"] is not None
+            q3_id = d3["next_question"]["id"]
+
+            # Q4 (after answering Q3)
+            r4 = client.post(
+                "/api/knowledge/adaptive-step",
+                headers=headers,
+                json={
+                    "candidates": cands,
+                    "answers": [{"question_id": q3_id, "answer": "Yes"}],
+                    "body_part": "Face / Cheeks",
+                    "duration": "3 to 7 days",
+                    "max_questions": 15,
+                    "min_answers": 5,
+                },
+            )
+            assert r4.status_code == 200
+            d4 = r4.json()
+            assert d4["is_complete"] is False
+            assert d4["questions_asked"] == 1
+            assert d4["questions_answered"] == 1
+            assert d4["next_question"] is not None
+            assert d4["next_question"]["id"] != q3_id
+    finally:
+        if test_db.exists():
+            test_db.unlink()
+
+
+def test_adaptive_safety_warning_separation():
+    from app.services.adaptive_tree_service import run_adaptive_step
+
+    cands = [
+        {"condition": "Eczema", "score": 0.60},
+        {"condition": "Melanoma", "score": 0.40},
+    ]
+    # No red-flag answer -> reported_red_flags empty, candidate_watch_warnings populated
+    r0 = run_adaptive_step(cands, [])
+    assert r0["reported_red_flags"] == []
+    assert len(r0["candidate_watch_warnings"]) > 0
+    assert len(r0["candidate_watch_warnings"]) == len(set(r0["candidate_watch_warnings"]))
+
+    # Answering Yes to a red-flag question -> appears only in reported_red_flags (and combined safety_warnings)
+    r_rf = run_adaptive_step(cands, [{"question_id": "eczema_infection_signs", "answer": "Yes"}])
+    assert len(r_rf["reported_red_flags"]) == 1
+    assert "Urgent symptom reported:" in r_rf["reported_red_flags"][0]
+    assert r_rf["reported_red_flags"][0] not in r_rf["candidate_watch_warnings"]

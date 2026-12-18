@@ -297,3 +297,53 @@ export interface SymptomQuestionsResponse {
   unsupported_labels: string[];
   has_red_flag_questions: boolean;
 }
+
+export interface AdaptiveCandidateIn {
+  condition: string;
+  score: number;
+}
+
+export interface AdaptiveAnswerIn {
+  question_id: string;
+  answer: 'Yes' | 'No' | 'Not sure' | 'Skip';
+}
+
+export interface AdaptiveStepRequest {
+  candidates: AdaptiveCandidateIn[];
+  answers: AdaptiveAnswerIn[];
+  body_part?: string;
+  duration?: string;
+  max_questions?: number;
+  min_answers?: number;
+}
+
+export interface AdaptiveCandidateRankOut {
+  condition: string;
+  condition_name?: string | null;
+  supported: boolean;
+  relative_weight: number;
+  supporting_question_ids: string[];
+  conflicting_question_ids: string[];
+}
+
+export interface AdaptiveQuestionOut {
+  id: string;
+  prompt: string;
+  answer_type?: string;
+  options?: string[];
+  is_red_flag: boolean;
+}
+
+export interface AdaptiveStepResponse {
+  next_question: AdaptiveQuestionOut | null;
+  ranked_candidates: AdaptiveCandidateRankOut[];
+  questions_asked: number;
+  questions_answered: number;
+  max_questions: number;
+  is_complete: boolean;
+  stop_reason?: string | null;
+  knowledge_coverage: 'sufficient' | 'partial' | 'insufficient';
+  safety_warnings: string[];
+  reported_red_flags?: string[];
+  candidate_watch_warnings?: string[];
+}
