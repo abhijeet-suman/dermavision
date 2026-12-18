@@ -1,413 +1,217 @@
-"""Curated, source-grounded symptom questions for seeded DermaVision conditions.
+"""Single-source-of-truth symptom & clinical knowledge loader backed by
+backend/app/data/indian_skin_conditions.json.
 
-Only the 10 conditions with verified seeded knowledge in `knowledge_seed.py`
-are supported here. Unmapped `model_1` class labels are explicitly unsupported
-until reliable clinical knowledge is added and reviewed.
+Builds O(1) in-memory hash maps (by slug, name, alias, category, urgency) and
+inverted indexes (symptoms, treatments, natural remedies, full-text) at startup.
 """
 
-from pathlib import Path
+from collections import defaultdict
 import json
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+import re
+import threading
+from typing import Any, Dict, List, Optional, Set
 
-STANDARD_YNU_OPTIONS = ["Yes", "No", "Not sure", "Skip"]
+STANDARD_YNU_OPTIONS = ["Yes", "No", "Not sure"]
 
-BROAD_FALLBACK_QUESTIONS: List[Dict[str, Any]] = [
-    {
-        "id": "broad_itching_pain",
-        "prompt": "Is the affected area itchy, painful, or tender to touch?",
-        "answer_type": "yes_no_unsure",
-        "options": STANDARD_YNU_OPTIONS,
-        "is_red_flag": False,
-    },
-    {
-        "id": "broad_spreading_change",
-        "prompt": "Is the rash or spot spreading, changing size, or changing color?",
-        "answer_type": "yes_no_unsure",
-        "options": STANDARD_YNU_OPTIONS,
-        "is_red_flag": False,
-    },
-    {
-        "id": "broad_oozing_fever",
-        "prompt": "Is there oozing, pus, bleeding, or fever?",
-        "answer_type": "yes_no_unsure",
-        "options": STANDARD_YNU_OPTIONS,
-        "is_red_flag": True,
-    },
-]
+_KB_JSON_PATH = Path(__file__).resolve().parent.parent / "data" / "indian_skin_conditions.json"
 
-CURATED_SYMPTOM_KNOWLEDGE: List[Dict[str, Any]] = [
-    {
-        "condition_slug": "acne",
-        "condition_name": "Acne",
-        "model_class_labels": [
-            "Acne + Truncal Acne",
-            "Acne Conglobata",
-            "Acne Scars",
-        ],
-        "common_symptoms": [
-            "Open and closed comedones (blackheads and whiteheads)",
-            "Tender red papules or pus-filled pustules on face, chest, or upper back",
-            "Oily skin and possible post-inflammatory dark marks",
-        ],
-        "warning_signs": [
-            "Deep painful nodules or cysts leaving scars",
-            "Sudden severe flare with fever or joint aches",
-        ],
-        "questions": [
-            {
-                "id": "acne_comedones",
-                "prompt": "Do you notice blackheads or whiteheads in the affected area?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "acne_pustules_oily",
-                "prompt": "Are there tender red bumps or pus-filled spots on oily skin (face, chest, or upper back)?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "acne_deep_nodules",
-                "prompt": "Are there deep, painful lumps or cysts that are leaving scars?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-        ],
-        "source_name": "DermNet NZ",
-        "source_url": "https://dermnetnz.org/topics/acne",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "eczema",
-        "condition_name": "Eczema",
-        "model_class_labels": [
-            "Atopic Dermatitis",
-            "Eczema + Dry Discoid Eczema",
-            "Infected Eczema + Dyshidrotic Eczema",
-        ],
-        "common_symptoms": [
-            "Dry, itchy, inflamed, or scaly patches",
-            "Skin thickening from scratching or occasional oozing/crusting",
-        ],
-        "warning_signs": [
-            "Yellow crusting, pus, spreading warmth, or fever (possible secondary infection)",
-            "Rapidly worsening painful blisters",
-        ],
-        "questions": [
-            {
-                "id": "eczema_dry_itchy",
-                "prompt": "Is the affected skin dry, itchy, inflamed, or scaly?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "eczema_infection_signs",
-                "prompt": "Do you see yellow crusting, pus, spreading warmth, or have a fever?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-        ],
-        "source_name": "NHS",
-        "source_url": "https://www.nhs.uk/conditions/atopic-eczema/",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "psoriasis",
-        "condition_name": "Psoriasis",
-        "model_class_labels": [
-            "Psoriasis + Psoriasis Vulgaris",
-            "Guttate Psoriasis",
-        ],
-        "common_symptoms": [
-            "Well-demarcated raised plaques with silvery-white scale",
-            "Commonly on elbows, knees, scalp, or lower back",
-        ],
-        "warning_signs": [
-            "Joint pain/stiffness (possible psoriatic arthritis)",
-            "Widespread fiery redness or pus-filled bumps with fever",
-        ],
-        "questions": [
-            {
-                "id": "psoriasis_silvery_plaques",
-                "prompt": "Are there well-defined raised patches with silvery-white scale (e.g., on elbows, knees, scalp, or lower back)?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "psoriasis_joint_pain",
-                "prompt": "Are you experiencing joint pain or stiffness alongside the skin patches?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-        ],
-        "source_name": "AAD",
-        "source_url": "https://www.aad.org/public/diseases/psoriasis",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "tinea-corporis",
-        "condition_name": "Tinea Corporis",
-        "model_class_labels": [
-            "Tinea (Ringworm) + Tinea Corporis",
-            "Tinea Cruris",
-            "Tinea Faciei",
-            "Tinea Manuum",
-            "Tinea Pedis",
-        ],
-        "common_symptoms": [
-            "Itchy, circular or ring-shaped patch with a scaly raised edge",
-            "Central clearing as the ring expands",
-        ],
-        "warning_signs": [
-            "Spreading redness, pus, severe pain, or scalp involvement with hair loss",
-        ],
-        "questions": [
-            {
-                "id": "tinea_ring_edge",
-                "prompt": "Does the rash have an itchy, circular or ring-shaped raised scaly border?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "tinea_scalp_pus",
-                "prompt": "Is there spreading redness, pus, severe pain, or scalp involvement with hair loss?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-        ],
-        "source_name": "DermNet NZ",
-        "source_url": "https://dermnetnz.org/topics/tinea-corporis",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "vitiligo",
-        "condition_name": "Vitiligo",
-        "model_class_labels": ["Vitiligo"],
-        "common_symptoms": [
-            "Smooth, well-defined white or depigmented patches of skin",
-            "Symmetrical distribution around hands, face, or body folds",
-        ],
-        "warning_signs": [
-            "Rapidly spreading depigmentation or associated thyroid/autoimmune symptoms",
-        ],
-        "questions": [
-            {
-                "id": "vitiligo_white_patches",
-                "prompt": "Are the patches smooth, well-defined, and completely lighter/white compared to surrounding skin?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "vitiligo_rapid_spread",
-                "prompt": "Are the depigmented patches spreading rapidly?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-        ],
-        "source_name": "NHS",
-        "source_url": "https://www.nhs.uk/conditions/vitiligo/",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "melasma",
-        "condition_name": "Melasma",
-        "model_class_labels": ["Melasma"],
-        "common_symptoms": [
-            "Symmetrical brown or grey-brown patches on cheeks, forehead, nose, or upper lip",
-        ],
-        "warning_signs": [
-            "A single dark spot that is asymmetric, changing shape, bleeding, or has irregular borders",
-        ],
-        "questions": [
-            {
-                "id": "melasma_symmetrical_patches",
-                "prompt": "Are the brown or grey-brown patches symmetrical on sun-exposed facial areas?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "melasma_changing_spot",
-                "prompt": "Is there a single dark spot that is changing shape, bleeding, or has irregular borders?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-        ],
-        "source_name": "AAD",
-        "source_url": "https://www.aad.org/public/diseases/a-z/melasma-overview",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "melanoma",
-        "condition_name": "Melanoma",
-        "model_class_labels": ["Melanoma"],
-        "common_symptoms": [
-            "Asymmetric dark or multi-colored spot, irregular border, diameter > 6 mm, or evolving shape/color",
-        ],
-        "warning_signs": [
-            "Rapidly changing mole, bleeding, crusting, ulceration, or a new dark streak under a nail",
-        ],
-        "questions": [
-            {
-                "id": "melanoma_abcde",
-                "prompt": "Does the spot show asymmetry, irregular borders, multiple colors, or recent change in size/shape?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-            {
-                "id": "melanoma_bleeding_ulcer",
-                "prompt": "Is the spot bleeding, crusting, or ulcerating?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-        ],
-        "source_name": "DermNet NZ",
-        "source_url": "https://dermnetnz.org/topics/melanoma",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "basal-cell-carcinoma",
-        "condition_name": "Basal Cell Carcinoma",
-        "model_class_labels": ["Basal Cell Carcinoma"],
-        "common_symptoms": [
-            "Pearly or translucent bump with tiny visible blood vessels",
-            "Non-healing sore that bleeds, crusts, or recurs",
-        ],
-        "warning_signs": [
-            "Any sore that fails to heal within 4 weeks or bleeds easily",
-        ],
-        "questions": [
-            {
-                "id": "bcc_pearly_bump",
-                "prompt": "Is it a pearly or translucent bump with tiny visible blood vessels?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-            {
-                "id": "bcc_non_healing_sore",
-                "prompt": "Is it a sore that has failed to heal within 4 weeks or bleeds easily?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-        ],
-        "source_name": "DermNet NZ",
-        "source_url": "https://dermnetnz.org/topics/basal-cell-carcinoma",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "squamous-cell-carcinoma",
-        "condition_name": "Squamous Cell Carcinoma",
-        "model_class_labels": ["Squamous Cell Carcinoma"],
-        "common_symptoms": [
-            "Firm red nodule, rough scaly patch, or crusted sore that may bleed",
-        ],
-        "warning_signs": [
-            "Rapidly growing tender lump or non-healing ulcer on sun-exposed skin",
-        ],
-        "questions": [
-            {
-                "id": "scc_firm_nodule",
-                "prompt": "Is there a firm red lump, rough scaly patch, or crusted sore on sun-exposed skin?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-            {
-                "id": "scc_rapid_growth",
-                "prompt": "Is the lump growing rapidly, tender, or failing to heal?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-        ],
-        "source_name": "AAD",
-        "source_url": "https://www.aad.org/public/diseases/skin-cancer/types/common/scc",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-    {
-        "condition_slug": "actinic-keratosis",
-        "condition_name": "Actinic Keratosis",
-        "model_class_labels": ["Actinic Keratosis"],
-        "common_symptoms": [
-            "Rough, dry, sandpaper-like scaly patch on chronically sun-exposed skin",
-        ],
-        "warning_signs": [
-            "Thickening, tenderness, bleeding, or rapid growth (requires evaluation to rule out SCC)",
-        ],
-        "questions": [
-            {
-                "id": "ak_sandpaper_patch",
-                "prompt": "Does the patch feel rough, dry, or sandpaper-like on chronically sun-exposed skin?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": False,
-            },
-            {
-                "id": "ak_thickening_bleeding",
-                "prompt": "Is the patch thickening, tender, bleeding, or growing rapidly?",
-                "answer_type": "yes_no_unsure",
-                "options": STANDARD_YNU_OPTIONS,
-                "is_red_flag": True,
-            },
-        ],
-        "source_name": "DermNet NZ",
-        "source_url": "https://dermnetnz.org/topics/actinic-keratosis",
-        "review_status": "pending_clinical_review",
-        "last_reviewed": "2026-12-01",
-    },
-]
+_STOPWORDS = {
+    "a", "an", "the", "and", "or", "of", "in", "on", "to", "for", "with", "by", "from",
+    "is", "are", "was", "were", "be", "been", "as", "at", "that", "this", "it", "its",
+    "can", "may", "not", "no", "if", "when", "than", "into", "over", "under", "after",
+    "skin", "area", "affected", "possible", "common", "mild", "severe",
+}
 
 
-_SYMPTOM_JSON_PATH = Path(__file__).resolve().parent.parent / "data" / "skin_conditions_symptoms.json"
+def _tokenize(text: str) -> List[str]:
+    tokens = re.findall(r"[a-z0-9]{2,}", (text or "").lower())
+    return [t for t in tokens if t not in _STOPWORDS]
 
 
-def _load_symptom_knowledge() -> List[Dict[str, Any]]:
-    if _SYMPTOM_JSON_PATH.is_file():
-        try:
-            loaded = json.loads(_SYMPTOM_JSON_PATH.read_text(encoding="utf-8"))
-            if isinstance(loaded, list) and loaded:
-                return loaded
-        except Exception:
-            pass
-    return CURATED_SYMPTOM_KNOWLEDGE
+def _normalize_entry(raw: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize a condition from indian_skin_conditions.json into the unified backend schema."""
+    slug = str(raw.get("slug") or "").strip().lower()
+    name = str(raw.get("name") or "").strip()
+    aliases = [str(a).strip() for a in raw.get("aliases", []) if str(a).strip()]
+    urgency = raw.get("urgency") or {}
+    sources = raw.get("sources") or []
+    primary_source = sources[0] if sources and isinstance(sources[0], dict) else {}
+
+    questions: List[Dict[str, Any]] = []
+    for q in raw.get("questions", []):
+        if isinstance(q, dict) and q.get("id") and q.get("prompt"):
+            questions.append({
+                "id": str(q["id"]),
+                "prompt": str(q["prompt"]),
+                "answer_type": str(q.get("answer_type") or "yes_no_unsure"),
+                "options": list(q.get("options") or STANDARD_YNU_OPTIONS),
+                "is_red_flag": bool(q.get("is_red_flag", False)),
+            })
+
+    return {
+        "slug": slug,
+        "condition_slug": slug,
+        "name": name,
+        "condition_name": name,
+        "aliases": aliases,
+        "model_class_labels": [name, *aliases],
+        "category": str(raw.get("category") or "Dermatological Condition"),
+        "overview": str(raw.get("overview") or raw.get("indian_context") or f"Clinical reference entry for {name}."),
+        "indian_context": str(raw.get("indian_context") or ""),
+        "common_symptoms": list(raw.get("symptoms") or []),
+        "warning_signs": list(urgency.get("red_flags") or []),
+        "when_to_consult": list(raw.get("when_to_consult") or urgency.get("red_flags") or []),
+        "is_cancer_or_precancerous": bool(raw.get("is_cancer_or_precancerous", False)),
+        "urgency": urgency,
+        "treatments": raw.get("treatments") or {},
+        "natural_remedies": raw.get("natural_remedies") or {},
+        "questions": questions,
+        "sources": sources,
+        "source_name": str(primary_source.get("title") or "Indian Dermatology KB"),
+        "source_url": str(primary_source.get("url") or "https://stw.icmr.org.in/"),
+        "review_status": str(raw.get("review_status") or "verified_kb"),
+        "last_reviewed": str(raw.get("last_updated") or "2026-12-18"),
+    }
 
 
-def _build_label_index() -> Dict[str, Dict[str, Any]]:
-    index: Dict[str, Dict[str, Any]] = {}
-    for entry in _load_symptom_knowledge():
-        index[entry["condition_name"].lower()] = entry
-        index[entry["condition_slug"].lower()] = entry
-        for label in entry.get("model_class_labels", []):
-            index[label.lower()] = entry
-    return index
+def _load_kb_entries() -> List[Dict[str, Any]]:
+    if not _KB_JSON_PATH.is_file():
+        return []
+    payload = json.loads(_KB_JSON_PATH.read_text(encoding="utf-8"))
+    raw_items = payload.get("conditions", payload) if isinstance(payload, dict) else payload
+    if not isinstance(raw_items, list):
+        return []
+    return [_normalize_entry(item) for item in raw_items if isinstance(item, dict) and item.get("slug") and item.get("name")]
 
 
-_LABEL_INDEX = _build_label_index()
+class SkinKnowledgeIndex:
+    """In-memory hash maps and inverted index over indian_skin_conditions.json."""
+
+    def __init__(self) -> None:
+        self._loaded = False
+        self._lock = threading.Lock()
+        self.conditions: List[Dict[str, Any]] = []
+        self.by_slug: Dict[str, Dict[str, Any]] = {}
+        self.by_name: Dict[str, Dict[str, Any]] = {}
+        self.by_alias: Dict[str, Dict[str, Any]] = {}
+        self.by_category: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+        self.by_urgency: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+        self.symptom_index: Dict[str, Set[str]] = defaultdict(set)
+        self.treatment_index: Dict[str, Set[str]] = defaultdict(set)
+        self.remedy_index: Dict[str, Set[str]] = defaultdict(set)
+        self.fulltext_index: Dict[str, Dict[str, float]] = defaultdict(dict)
+
+    def _ensure_loaded(self) -> None:
+        if self._loaded:
+            return
+        with self._lock:
+            if not self._loaded:
+                self.reload()
+
+    def reload(self) -> None:
+        self._loaded = True
+        self.conditions = _load_kb_entries()
+        self.by_slug.clear()
+        self.by_name.clear()
+        self.by_alias.clear()
+        self.by_category.clear()
+        self.by_urgency.clear()
+        self.symptom_index.clear()
+        self.treatment_index.clear()
+        self.remedy_index.clear()
+        self.fulltext_index.clear()
+
+        for entry in self.conditions:
+            slug = entry["slug"]
+            self.by_slug[slug] = entry
+            self.by_name[entry["name"].lower()] = entry
+            self.by_alias[slug] = entry
+            self.by_alias[entry["name"].lower()] = entry
+
+            for alias in entry["aliases"]:
+                low = alias.lower()
+                if low not in self.by_alias:
+                    self.by_alias[low] = entry
+                self._index_weighted(alias, slug, weight=3.0)
+
+            self.by_category[entry["category"].lower()].append(entry)
+            urg_level = str((entry["urgency"] or {}).get("level") or "moderate").lower()
+            self.by_urgency[urg_level].append(entry)
+
+            self._index_weighted(entry["name"], slug, weight=3.5)
+            self._index_weighted(entry["indian_context"], slug, weight=1.5)
+
+            for sym in entry["common_symptoms"]:
+                self._add_tokens(sym, slug, self.symptom_index)
+                self._index_weighted(sym, slug, weight=2.0)
+
+            for rf in entry["warning_signs"]:
+                self._add_tokens(rf, slug, self.symptom_index)
+                self._index_weighted(rf, slug, weight=1.5)
+
+            tr = entry["treatments"]
+            for key in ("allopathic", "skincare", "things_to_avoid"):
+                for t in tr.get(key, []):
+                    self._add_tokens(str(t), slug, self.treatment_index)
+                    self._index_weighted(str(t), slug, weight=1.2)
+
+            nr = entry["natural_remedies"]
+            for rem in nr.get("remedies", []):
+                blob = f"{rem.get('name', '')} {rem.get('system', '')} {rem.get('helps_with', '')} {rem.get('usage', '')}" if isinstance(rem, dict) else str(rem)
+                self._add_tokens(blob, slug, self.remedy_index)
+                self._index_weighted(blob, slug, weight=1.4)
+
+    @staticmethod
+    def _add_tokens(text: str, slug: str, idx: Dict[str, Set[str]]) -> None:
+        for tok in _tokenize(text):
+            idx[tok].add(slug)
+
+    def _index_weighted(self, text: str, slug: str, weight: float) -> None:
+        for tok in _tokenize(text):
+            if weight > self.fulltext_index[tok].get(slug, 0.0):
+                self.fulltext_index[tok][slug] = weight
+
+    def get(self, label: str) -> Optional[Dict[str, Any]]:
+        self._ensure_loaded()
+        key = (label or "").strip().lower()
+        if not key:
+            return None
+        return self.by_slug.get(key) or self.by_name.get(key) or self.by_alias.get(key)
+
+    def search_by_symptoms(self, query: str, limit: int = 10) -> List[Dict[str, Any]]:
+        self._ensure_loaded()
+        tokens = _tokenize(query)
+        if not tokens:
+            return []
+        scores: Dict[str, int] = defaultdict(int)
+        for tok in tokens:
+            for slug in self.symptom_index.get(tok, ()):
+                scores[slug] += 1
+        ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]
+        return [self.by_slug[slug] for slug, _ in ranked if slug in self.by_slug]
+
+    def search(self, query: str, limit: int = 10) -> List[Dict[str, Any]]:
+        self._ensure_loaded()
+        tokens = _tokenize(query)
+        if not tokens:
+            return []
+        scores: Dict[str, float] = defaultdict(float)
+        for tok in tokens:
+            for slug, w in self.fulltext_index.get(tok, {}).items():
+                scores[slug] += w
+        ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]
+        return [self.by_slug[slug] for slug, _ in ranked if slug in self.by_slug]
+
+
+KNOWLEDGE_INDEX = SkinKnowledgeIndex()
+_LABEL_INDEX = KNOWLEDGE_INDEX.by_alias
+
+
+def load_all_conditions() -> List[Dict[str, Any]]:
+    """Return all normalized skin conditions loaded from indian_skin_conditions.json."""
+    KNOWLEDGE_INDEX._ensure_loaded()
+    return KNOWLEDGE_INDEX.conditions
 
 
 def split_and_normalize_labels(labels: List[str]) -> List[str]:
@@ -425,19 +229,13 @@ def split_and_normalize_labels(labels: List[str]) -> List[str]:
 
 
 def get_symptom_knowledge_for_label(label: str) -> Optional[Dict[str, Any]]:
-    """Return curated symptom knowledge for a supported condition or model_1 label.
-
-    Returns None for unmapped labels so callers can explicitly mark them unsupported.
-    """
-    key = (label or "").strip().lower()
-    if not key:
-        return None
-    direct = _LABEL_INDEX.get(key)
+    """Return knowledge entry for a condition name, slug, alias, or '+'-combined label."""
+    direct = KNOWLEDGE_INDEX.get(label)
     if direct is not None:
         return direct
-    if "+" in label:
+    if "+" in (label or ""):
         for part in split_and_normalize_labels([label]):
-            found = _LABEL_INDEX.get(part.lower())
+            found = KNOWLEDGE_INDEX.get(part)
             if found is not None:
                 return found
     return None
@@ -451,7 +249,6 @@ async def curate_questions_with_llm(
 
     Returns None when LLM_API_KEY is unset, request fails, or output is invalid.
     """
-    import json
     import httpx
     from ..core.config import settings
 

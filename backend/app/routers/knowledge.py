@@ -7,11 +7,15 @@ from ..core.database import get_db
 from ..core.security import get_current_user
 from ..models.db_models import DiseaseInformation, User
 from ..schemas.schemas import (
+    AdaptiveStepRequest,
+    AdaptiveStepResponse,
     ConditionSymptomQuestionsOut,
     SymptomQuestionItem,
     SymptomQuestionsRequest,
     SymptomQuestionsResponse,
 )
+from ..services.adaptive_tree_service import run_adaptive_step_with_llm
+from ..services.knowledge_seed import ensure_seeded
 from ..services.symptom_knowledge import (
     curate_questions_with_llm,
     get_symptom_knowledge_for_label,
@@ -23,6 +27,9 @@ router = APIRouter(prefix="/api/knowledge", tags=["Treatment & Natural Remedies"
 
 def serialize_disease(d: DiseaseInformation) -> dict:
     t = d.treatment_info
+    all_rems = list(d.natural_remedies or [])
+    remedies_blocked = bool(all_rems) and all(not r.is_appropriate for r in all_rems)
+    safety_blocked = bool(d.is_cancer_or_precancerous) or remedies_blocked
     return {
         "id": d.id,
         "slug": d.slug,
@@ -38,16 +45,16 @@ def serialize_disease(d: DiseaseInformation) -> dict:
         "source_url": d.source_url,
         "last_reviewed": d.last_reviewed,
         "remedy_safety": {
-            "safety_blocked": bool(d.is_cancer_or_precancerous),
+            "safety_blocked": safety_blocked,
             "safety_level": (
                 "cancer_or_precancerous"
                 if d.is_cancer_or_precancerous
-                else "supportive_care_available"
+                else ("prompt_medical_evaluation" if safety_blocked else "supportive_care_available")
             ),
             "message": (
                 f"Home or natural remedies are NOT appropriate for {d.name}. "
                 "Prompt evaluation by a qualified dermatologist is required."
-                if d.is_cancer_or_precancerous
+                if safety_blocked
                 else None
             ),
         },
@@ -63,7 +70,9 @@ def serialize_disease(d: DiseaseInformation) -> dict:
         }
         if t
         else None,
-        "remedies": [
+        "remedies": []
+        if (remedies_blocked and not d.is_cancer_or_precancerous)
+        else [
             {
                 "id": r.id,
                 "remedy_name": r.remedy_name,
@@ -78,19 +87,21 @@ def serialize_disease(d: DiseaseInformation) -> dict:
                 "source_name": r.source_name,
                 "source_url": r.source_url,
             }
-            for r in d.natural_remedies
+            for r in all_rems
         ],
     }
 
 
 @router.get("/conditions")
 def list_conditions(db: Session = Depends(get_db)):
+    ensure_seeded(db)
     rows = db.query(DiseaseInformation).order_by(DiseaseInformation.name.asc()).all()
     return [serialize_disease(r) for r in rows]
 
 
 @router.get("/condition")
 def find_condition(name: Optional[str] = Query(None), db: Session = Depends(get_db)):
+    ensure_seeded(db)
     rows = db.query(DiseaseInformation).all()
     if not name:
         return serialize_disease(rows[0]) if rows else None
@@ -253,3 +264,20 @@ async def get_disease_symptom_questions(
         unsupported_labels=unsupported,
         has_red_flag_questions=has_red_flag,
     )
+
+
+@router.post("/adaptive-step", response_model=AdaptiveStepResponse)
+async def get_adaptive_symptom_step(
+    payload: AdaptiveStepRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Return the next adaptive symptom question and updated candidate weights."""
+    result = await run_adaptive_step_with_llm(
+        candidates=[c.model_dump() for c in payload.candidates],
+        answers=[a.model_dump() for a in payload.answers],
+        body_part=payload.body_part,
+        duration=payload.duration,
+        max_questions=payload.max_questions,
+        min_answers=payload.min_answers,
+    )
+    return AdaptiveStepResponse(**result)
