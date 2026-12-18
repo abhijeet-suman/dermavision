@@ -234,7 +234,7 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
         if (alt.condition && !candidates.includes(alt.condition)) {
           candidates.push(alt.condition);
         }
-        if (candidates.length >= 3) break;
+        if (candidates.length >= 5) break;
       }
       setLastCandidateLabels(candidates);
       setConditionalAnswers({});
@@ -607,9 +607,9 @@ export const SkinAssessmentPage: React.FC<SkinAssessmentPageProps> = ({
                   {predictions.length > 0 && (
                     <div className="space-y-2">
                       <p className="text-xs font-semibold text-charcoal-700">
-                        Top {Math.min(3, predictions.length)} Candidate Predictions
+                        Top {Math.min(5, predictions.length)} Candidate Predictions
                       </p>
-                      {predictions.slice(0, 3).map((pred, idx) => (
+                      {predictions.slice(0, 5).map((pred, idx) => (
                         <div
                           key={idx}
                           className="rounded-xl border border-warm-200 bg-warm-50/50 px-3.5 py-2 text-xs space-y-1.5"

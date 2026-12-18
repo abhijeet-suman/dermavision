@@ -1,0 +1,3573 @@
+[
+  {
+    "condition_slug": "abrasions",
+    "condition_name": "Abrasions",
+    "model_class_labels": [
+      "Abrasions"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Abrasions",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "acanthosis-nigricans",
+    "condition_name": "Acanthosis Nigricans",
+    "model_class_labels": [
+      "Acanthosis Nigricans"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Acanthosis Nigricans",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "acne",
+    "condition_name": "Acne",
+    "model_class_labels": [
+      "Acne + Truncal Acne",
+      "Acne Conglobata",
+      "Acne Scars"
+    ],
+    "common_symptoms": [
+      "Open and closed comedones (blackheads and whiteheads)",
+      "Tender red papules or pus-filled pustules on face, chest, or upper back",
+      "Oily skin and possible post-inflammatory dark marks"
+    ],
+    "warning_signs": [
+      "Deep painful nodules or cysts leaving scars",
+      "Sudden severe flare with fever or joint aches"
+    ],
+    "questions": [
+      {
+        "id": "acne_comedones",
+        "prompt": "Do you notice blackheads or whiteheads in the affected area?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "acne_pustules_oily",
+        "prompt": "Are there tender red bumps or pus-filled spots on oily skin (face, chest, or upper back)?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "acne_deep_nodules",
+        "prompt": "Are there deep, painful lumps or cysts that are leaving scars?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      }
+    ],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics/acne",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "acrochordon",
+    "condition_name": "Acrochordon",
+    "model_class_labels": [
+      "Acrochordon"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Acrochordon",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "acrodermatitis-enteropathica",
+    "condition_name": "Acrodermatitis Enteropathica",
+    "model_class_labels": [
+      "Acrodermatitis Enteropathica"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Acrodermatitis Enteropathica",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "actinic-dermatitis",
+    "condition_name": "Actinic Dermatitis",
+    "model_class_labels": [
+      "Actinic Dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Actinic Dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "actinic-keratosis",
+    "condition_name": "Actinic Keratosis",
+    "model_class_labels": [
+      "Actinic Keratosis"
+    ],
+    "common_symptoms": [
+      "Rough, dry, sandpaper-like scaly patch on chronically sun-exposed skin"
+    ],
+    "warning_signs": [
+      "Thickening, tenderness, bleeding, or rapid growth (requires evaluation to rule out SCC)"
+    ],
+    "questions": [
+      {
+        "id": "ak_sandpaper_patch",
+        "prompt": "Does the patch feel rough, dry, or sandpaper-like on chronically sun-exposed skin?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "ak_thickening_bleeding",
+        "prompt": "Is the patch thickening, tender, bleeding, or growing rapidly?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      }
+    ],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics/actinic-keratosis",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "allergic-contact-dermatitis",
+    "condition_name": "Allergic Contact Dermatitis",
+    "model_class_labels": [
+      "Allergic Contact Dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Allergic Contact Dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "alopecia-areata",
+    "condition_name": "Alopecia Areata",
+    "model_class_labels": [
+      "Alopecia Areata"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Alopecia Areata",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "androgenic-alopecia",
+    "condition_name": "Androgenic Alopecia",
+    "model_class_labels": [
+      "Androgenic Alopecia"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Androgenic Alopecia",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "eczema",
+    "condition_name": "Eczema",
+    "model_class_labels": [
+      "Atopic Dermatitis",
+      "Eczema + Dry Discoid Eczema",
+      "Infected Eczema + Dyshidrotic Eczema"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly patches",
+      "Skin thickening from scratching or occasional oozing/crusting"
+    ],
+    "warning_signs": [
+      "Yellow crusting, pus, spreading warmth, or fever (possible secondary infection)",
+      "Rapidly worsening painful blisters"
+    ],
+    "questions": [
+      {
+        "id": "eczema_dry_itchy",
+        "prompt": "Is the affected skin dry, itchy, inflamed, or scaly?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "eczema_infection_signs",
+        "prompt": "Do you see yellow crusting, pus, spreading warmth, or have a fever?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      }
+    ],
+    "source_name": "NHS",
+    "source_url": "https://www.nhs.uk/conditions/atopic-eczema/",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "basal-cell-carcinoma",
+    "condition_name": "Basal Cell Carcinoma",
+    "model_class_labels": [
+      "Basal Cell Carcinoma"
+    ],
+    "common_symptoms": [
+      "Pearly or translucent bump with tiny visible blood vessels",
+      "Non-healing sore that bleeds, crusts, or recurs"
+    ],
+    "warning_signs": [
+      "Any sore that fails to heal within 4 weeks or bleeds easily"
+    ],
+    "questions": [
+      {
+        "id": "bcc_pearly_bump",
+        "prompt": "Is it a pearly or translucent bump with tiny visible blood vessels?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      },
+      {
+        "id": "bcc_non_healing_sore",
+        "prompt": "Is it a sore that has failed to heal within 4 weeks or bleeds easily?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      }
+    ],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics/basal-cell-carcinoma",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "behcets-disease",
+    "condition_name": "Behcets Disease",
+    "model_class_labels": [
+      "Behcets Disease"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Behcets Disease",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "bruises-ecchymosis",
+    "condition_name": "Bruises (Ecchymosis)",
+    "model_class_labels": [
+      "Bruises (Ecchymosis)"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Bruises (Ecchymosis)",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "burns",
+    "condition_name": "Burns",
+    "model_class_labels": [
+      "Burns"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Burns",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "calcinosis-cutis",
+    "condition_name": "Calcinosis Cutis",
+    "model_class_labels": [
+      "Calcinosis Cutis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Calcinosis Cutis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "candidal-balanoposthitis",
+    "condition_name": "Candidal Balanoposthitis",
+    "model_class_labels": [
+      "Candidal Balanoposthitis"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Candidal Balanoposthitis",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "candidal-intertrigo",
+    "condition_name": "Candidal Intertrigo",
+    "model_class_labels": [
+      "Candidal Intertrigo"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Candidal Intertrigo",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "candidal-vulvovaginitis",
+    "condition_name": "Candidal Vulvovaginitis",
+    "model_class_labels": [
+      "Candidal Vulvovaginitis"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Candidal Vulvovaginitis",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "cellulitis",
+    "condition_name": "Cellulitis",
+    "model_class_labels": [
+      "Cellulitis"
+    ],
+    "common_symptoms": [
+      "Inflamed papules, pustules, nodules, or localized erythema typical of Cellulitis",
+      "Tenderness, warmth, or mild itching in the affected follicles or skin area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, severe pain, fever, or fluctuant pus-filled swelling",
+      "Deep scarring or systemic symptoms"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "cheilitis",
+    "condition_name": "Cheilitis",
+    "model_class_labels": [
+      "Cheilitis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Cheilitis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "chickenpox",
+    "condition_name": "Chickenpox",
+    "model_class_labels": [
+      "Chickenpox"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Chickenpox",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "chromoblastomycosis",
+    "condition_name": "Chromoblastomycosis",
+    "model_class_labels": [
+      "Chromoblastomycosis"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Chromoblastomycosis",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "chronic-actinic-dermatitis",
+    "condition_name": "Chronic actinic dermatitis",
+    "model_class_labels": [
+      "Chronic actinic dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Chronic actinic dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "contact-dermatitis",
+    "condition_name": "Contact Dermatitis",
+    "model_class_labels": [
+      "Contact Dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Contact Dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "corn",
+    "condition_name": "Corn",
+    "model_class_labels": [
+      "Corn"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Corn",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "cut",
+    "condition_name": "Cut",
+    "model_class_labels": [
+      "Cut"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Cut",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "cutaneous-larva-migrans",
+    "condition_name": "Cutaneous Larva Migrans",
+    "model_class_labels": [
+      "Cutaneous Larva Migrans"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Cutaneous Larva Migrans",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "cutaneous-sarcoidosis",
+    "condition_name": "Cutaneous Sarcoidosis",
+    "model_class_labels": [
+      "Cutaneous Sarcoidosis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Cutaneous Sarcoidosis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "cutaneous-amyloidosis",
+    "condition_name": "Cutaneous amyloidosis",
+    "model_class_labels": [
+      "Cutaneous amyloidosis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Cutaneous amyloidosis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "dariers-disease",
+    "condition_name": "Dariers Disease",
+    "model_class_labels": [
+      "Dariers Disease"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Dariers Disease",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "dermatofibroma",
+    "condition_name": "Dermatofibroma",
+    "model_class_labels": [
+      "Dermatofibroma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Dermatofibroma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "dermatomyositis",
+    "condition_name": "Dermatomyositis",
+    "model_class_labels": [
+      "Dermatomyositis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Dermatomyositis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "dermatosis-papulosa-nigra",
+    "condition_name": "Dermatosis Papulosa Nigra",
+    "model_class_labels": [
+      "Dermatosis Papulosa Nigra"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Dermatosis Papulosa Nigra",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "diabetic-wounds",
+    "condition_name": "Diabetic Wounds",
+    "model_class_labels": [
+      "Diabetic Wounds"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Diabetic Wounds",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "discoid-lupus-erythematosus",
+    "condition_name": "Discoid Lupus Erythematosus",
+    "model_class_labels": [
+      "Discoid Lupus Erythematosus"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Discoid Lupus Erythematosus",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "dry-discoid-eczema",
+    "condition_name": "Dry Discoid Eczema",
+    "model_class_labels": [
+      "Dry Discoid Eczema"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Dry Discoid Eczema",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "dyshidrotic-eczema",
+    "condition_name": "Dyshidrotic Eczema",
+    "model_class_labels": [
+      "Dyshidrotic Eczema"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Dyshidrotic Eczema",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "ehlers-danlos-syndrome",
+    "condition_name": "Ehlers Danlos Syndrome",
+    "model_class_labels": [
+      "Ehlers Danlos Syndrome"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Ehlers Danlos Syndrome",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "epidermolysis-bullosa",
+    "condition_name": "Epidermolysis Bullosa",
+    "model_class_labels": [
+      "Epidermolysis Bullosa"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Epidermolysis Bullosa",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "epidermolysis-bullosa-simplex",
+    "condition_name": "Epidermolysis Bullosa Simplex",
+    "model_class_labels": [
+      "Epidermolysis Bullosa Simplex"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Epidermolysis Bullosa Simplex",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "erythema-annulare-centrifugum",
+    "condition_name": "Erythema Annulare Centrifugum",
+    "model_class_labels": [
+      "Erythema Annulare Centrifugum"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Erythema Annulare Centrifugum",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "erythema-elevatum-diutinum",
+    "condition_name": "Erythema Elevatum Diutinum",
+    "model_class_labels": [
+      "Erythema Elevatum Diutinum"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Erythema Elevatum Diutinum",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "erythema-multiforme",
+    "condition_name": "Erythema Multiforme",
+    "model_class_labels": [
+      "Erythema Multiforme"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Erythema Multiforme",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "fissure-foot",
+    "condition_name": "Fissure Foot",
+    "model_class_labels": [
+      "Fissure Foot"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Fissure Foot",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "fixed-drug-eruption",
+    "condition_name": "Fixed Drug Eruption",
+    "model_class_labels": [
+      "Fixed Drug Eruption"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Fixed Drug Eruption",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "folliculitis",
+    "condition_name": "Folliculitis",
+    "model_class_labels": [
+      "Folliculitis"
+    ],
+    "common_symptoms": [
+      "Inflamed papules, pustules, nodules, or localized erythema typical of Folliculitis",
+      "Tenderness, warmth, or mild itching in the affected follicles or skin area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, severe pain, fever, or fluctuant pus-filled swelling",
+      "Deep scarring or systemic symptoms"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "fordyce-spots",
+    "condition_name": "Fordyce Spots",
+    "model_class_labels": [
+      "Fordyce Spots"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Fordyce Spots",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "furuncle",
+    "condition_name": "Furuncle",
+    "model_class_labels": [
+      "Furuncle"
+    ],
+    "common_symptoms": [
+      "Inflamed papules, pustules, nodules, or localized erythema typical of Furuncle",
+      "Tenderness, warmth, or mild itching in the affected follicles or skin area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, severe pain, fever, or fluctuant pus-filled swelling",
+      "Deep scarring or systemic symptoms"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "granuloma-annulare",
+    "condition_name": "Granuloma Annulare",
+    "model_class_labels": [
+      "Granuloma Annulare"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Granuloma Annulare",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "granuloma-pyogenic",
+    "condition_name": "Granuloma Pyogenic",
+    "model_class_labels": [
+      "Granuloma Pyogenic"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Granuloma Pyogenic",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "psoriasis",
+    "condition_name": "Psoriasis",
+    "model_class_labels": [
+      "Psoriasis + Psoriasis Vulgaris",
+      "Guttate Psoriasis"
+    ],
+    "common_symptoms": [
+      "Well-demarcated raised plaques with silvery-white scale",
+      "Commonly on elbows, knees, scalp, or lower back"
+    ],
+    "warning_signs": [
+      "Joint pain/stiffness (possible psoriatic arthritis)",
+      "Widespread fiery redness or pus-filled bumps with fever"
+    ],
+    "questions": [
+      {
+        "id": "psoriasis_silvery_plaques",
+        "prompt": "Are there well-defined raised patches with silvery-white scale (e.g., on elbows, knees, scalp, or lower back)?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "psoriasis_joint_pain",
+        "prompt": "Are you experiencing joint pain or stiffness alongside the skin patches?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      }
+    ],
+    "source_name": "AAD",
+    "source_url": "https://www.aad.org/public/diseases/psoriasis",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "hailey-hailey-disease",
+    "condition_name": "Hailey Hailey Disease",
+    "model_class_labels": [
+      "Hailey Hailey Disease"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Hailey Hailey Disease",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "herpes-zoster-shingles",
+    "condition_name": "Herpes Zoster (Shingles)",
+    "model_class_labels": [
+      "Herpes Zoster (Shingles)"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Herpes Zoster (Shingles)",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "hidradenitis",
+    "condition_name": "Hidradenitis",
+    "model_class_labels": [
+      "Hidradenitis"
+    ],
+    "common_symptoms": [
+      "Inflamed papules, pustules, nodules, or localized erythema typical of Hidradenitis",
+      "Tenderness, warmth, or mild itching in the affected follicles or skin area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, severe pain, fever, or fluctuant pus-filled swelling",
+      "Deep scarring or systemic symptoms"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "hypertrophic-lichen-planus",
+    "condition_name": "Hypertrophic Lichen Planus",
+    "model_class_labels": [
+      "Hypertrophic Lichen Planus"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Hypertrophic Lichen Planus",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "hypertrophic-scar-keloid",
+    "condition_name": "Hypertrophic Scar _ Keloid",
+    "model_class_labels": [
+      "Hypertrophic Scar _ Keloid"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Hypertrophic Scar _ Keloid",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "idiopathic-guttate-hypomelanosis",
+    "condition_name": "Idiopathic Guttate Hypomelanosis",
+    "model_class_labels": [
+      "Idiopathic Guttate Hypomelanosis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Idiopathic Guttate Hypomelanosis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "impetigo",
+    "condition_name": "Impetigo",
+    "model_class_labels": [
+      "Impetigo"
+    ],
+    "common_symptoms": [
+      "Inflamed papules, pustules, nodules, or localized erythema typical of Impetigo",
+      "Tenderness, warmth, or mild itching in the affected follicles or skin area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, severe pain, fever, or fluctuant pus-filled swelling",
+      "Deep scarring or systemic symptoms"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "infected-eczema",
+    "condition_name": "Infected Eczema",
+    "model_class_labels": [
+      "Infected Eczema"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Infected Eczema",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "infected-keratoderma",
+    "condition_name": "Infected Keratoderma",
+    "model_class_labels": [
+      "Infected Keratoderma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Infected Keratoderma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "infected-tinea",
+    "condition_name": "Infected Tinea",
+    "model_class_labels": [
+      "Infected Tinea"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Infected Tinea",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "insect-bite-reaction",
+    "condition_name": "Insect Bite Reaction",
+    "model_class_labels": [
+      "Insect Bite Reaction"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Insect Bite Reaction",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "itchy-skin-eruption",
+    "condition_name": "Itchy skin eruption",
+    "model_class_labels": [
+      "Itchy skin eruption"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Itchy skin eruption",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "juvenile-xanthogranuloma",
+    "condition_name": "Juvenile Xanthogranuloma",
+    "model_class_labels": [
+      "Juvenile Xanthogranuloma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Juvenile Xanthogranuloma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "kaposi-sarcoma",
+    "condition_name": "Kaposi Sarcoma",
+    "model_class_labels": [
+      "Kaposi Sarcoma"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Kaposi Sarcoma",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "keloid",
+    "condition_name": "Keloid",
+    "model_class_labels": [
+      "Keloid"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Keloid",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "keloid-milium",
+    "condition_name": "Keloid Milium",
+    "model_class_labels": [
+      "Keloid Milium"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Keloid Milium",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "keratoderma",
+    "condition_name": "Keratoderma",
+    "model_class_labels": [
+      "Keratoderma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Keratoderma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "keratosis-pilaris",
+    "condition_name": "Keratosis Pilaris",
+    "model_class_labels": [
+      "Keratosis Pilaris"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Keratosis Pilaris",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "kerion",
+    "condition_name": "Kerion",
+    "model_class_labels": [
+      "Kerion"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Kerion",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "laceration",
+    "condition_name": "Laceration",
+    "model_class_labels": [
+      "Laceration"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Laceration",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "langerhans-cell-histiocytosis",
+    "condition_name": "Langerhans Cell Histiocytosis",
+    "model_class_labels": [
+      "Langerhans Cell Histiocytosis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Langerhans Cell Histiocytosis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "lichen-amyloidosis",
+    "condition_name": "Lichen Amyloidosis",
+    "model_class_labels": [
+      "Lichen Amyloidosis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Lichen Amyloidosis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "lichen-planus",
+    "condition_name": "Lichen Planus",
+    "model_class_labels": [
+      "Lichen Planus"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Lichen Planus",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "lichen-planus-pigmentosus",
+    "condition_name": "Lichen Planus pigmentosus",
+    "model_class_labels": [
+      "Lichen Planus pigmentosus"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Lichen Planus pigmentosus",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "lichen-simplex-chronicus",
+    "condition_name": "Lichen Simplex Chronicus",
+    "model_class_labels": [
+      "Lichen Simplex Chronicus"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Lichen Simplex Chronicus",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "lichen-nitidus",
+    "condition_name": "Lichen nitidus",
+    "model_class_labels": [
+      "Lichen nitidus"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Lichen nitidus",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "lupus-erythematosus",
+    "condition_name": "Lupus Erythematosus",
+    "model_class_labels": [
+      "Lupus Erythematosus"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Lupus Erythematosus",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "lupus-vulgaris",
+    "condition_name": "Lupus vulgaris",
+    "model_class_labels": [
+      "Lupus vulgaris"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Lupus vulgaris",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "melanoma",
+    "condition_name": "Melanoma",
+    "model_class_labels": [
+      "Melanoma"
+    ],
+    "common_symptoms": [
+      "Asymmetric dark or multi-colored spot, irregular border, diameter > 6 mm, or evolving shape/color"
+    ],
+    "warning_signs": [
+      "Rapidly changing mole, bleeding, crusting, ulceration, or a new dark streak under a nail"
+    ],
+    "questions": [
+      {
+        "id": "melanoma_abcde",
+        "prompt": "Does the spot show asymmetry, irregular borders, multiple colors, or recent change in size/shape?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      },
+      {
+        "id": "melanoma_bleeding_ulcer",
+        "prompt": "Is the spot bleeding, crusting, or ulcerating?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      }
+    ],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics/melanoma",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "melasma",
+    "condition_name": "Melasma",
+    "model_class_labels": [
+      "Melasma"
+    ],
+    "common_symptoms": [
+      "Symmetrical brown or grey-brown patches on cheeks, forehead, nose, or upper lip"
+    ],
+    "warning_signs": [
+      "A single dark spot that is asymmetric, changing shape, bleeding, or has irregular borders"
+    ],
+    "questions": [
+      {
+        "id": "melasma_symmetrical_patches",
+        "prompt": "Are the brown or grey-brown patches symmetrical on sun-exposed facial areas?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "melasma_changing_spot",
+        "prompt": "Is there a single dark spot that is changing shape, bleeding, or has irregular borders?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      }
+    ],
+    "source_name": "AAD",
+    "source_url": "https://www.aad.org/public/diseases/a-z/melasma-overview",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "milia",
+    "condition_name": "Milia",
+    "model_class_labels": [
+      "Milia"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Milia",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "molluscum-contagiosum",
+    "condition_name": "Molluscum Contagiosum",
+    "model_class_labels": [
+      "Molluscum Contagiosum"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Molluscum Contagiosum",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "mucinosis",
+    "condition_name": "Mucinosis",
+    "model_class_labels": [
+      "Mucinosis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Mucinosis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "mycetoma",
+    "condition_name": "Mycetoma",
+    "model_class_labels": [
+      "Mycetoma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Mycetoma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "mycosis-fungoides",
+    "condition_name": "Mycosis Fungoides",
+    "model_class_labels": [
+      "Mycosis Fungoides"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Mycosis Fungoides",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "myiasis",
+    "condition_name": "Myiasis",
+    "model_class_labels": [
+      "Myiasis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Myiasis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "naevus-comedonicus",
+    "condition_name": "Naevus Comedonicus",
+    "model_class_labels": [
+      "Naevus Comedonicus"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Naevus Comedonicus",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "necrobiosis-lipoidica",
+    "condition_name": "Necrobiosis Lipoidica",
+    "model_class_labels": [
+      "Necrobiosis Lipoidica"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Necrobiosis Lipoidica",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "nematode-infection",
+    "condition_name": "Nematode Infection",
+    "model_class_labels": [
+      "Nematode Infection"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Nematode Infection",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "neurofibroma",
+    "condition_name": "Neurofibroma",
+    "model_class_labels": [
+      "Neurofibroma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Neurofibroma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "neurofibromatosis",
+    "condition_name": "Neurofibromatosis",
+    "model_class_labels": [
+      "Neurofibromatosis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Neurofibromatosis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "neurotic-excoriations",
+    "condition_name": "Neurotic Excoriations",
+    "model_class_labels": [
+      "Neurotic Excoriations"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Neurotic Excoriations",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "neutrophilic-dermatoses",
+    "condition_name": "Neutrophilic Dermatoses",
+    "model_class_labels": [
+      "Neutrophilic Dermatoses"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Neutrophilic Dermatoses",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "nevus",
+    "condition_name": "Nevus",
+    "model_class_labels": [
+      "Nevus"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Nevus",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "nevus-depigmentosis",
+    "condition_name": "Nevus Depigmentosis",
+    "model_class_labels": [
+      "Nevus Depigmentosis"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Nevus Depigmentosis",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "nevus-anemicus",
+    "condition_name": "Nevus anemicus",
+    "model_class_labels": [
+      "Nevus anemicus"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Nevus anemicus",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "nodular-scabies",
+    "condition_name": "Nodular Scabies",
+    "model_class_labels": [
+      "Nodular Scabies"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Nodular Scabies",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "normal",
+    "condition_name": "Normal",
+    "model_class_labels": [
+      "Normal"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Normal",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "onychomycosis",
+    "condition_name": "Onychomycosis",
+    "model_class_labels": [
+      "Onychomycosis"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Onychomycosis",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "palmar-psoriasis",
+    "condition_name": "Palmar psoriasis",
+    "model_class_labels": [
+      "Palmar psoriasis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Palmar psoriasis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "palmoplantar-keratoderma",
+    "condition_name": "Palmoplantar Keratoderma",
+    "model_class_labels": [
+      "Palmoplantar Keratoderma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Palmoplantar Keratoderma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "papillomatosis-confluentes-reticulate",
+    "condition_name": "Papillomatosis Confluentes _ Reticulate",
+    "model_class_labels": [
+      "Papillomatosis Confluentes _ Reticulate"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Papillomatosis Confluentes _ Reticulate",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pediculosis-lids",
+    "condition_name": "Pediculosis Lids",
+    "model_class_labels": [
+      "Pediculosis Lids"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Pediculosis Lids",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pemphigus-vulgaris",
+    "condition_name": "Pemphigus vulgaris",
+    "model_class_labels": [
+      "Pemphigus vulgaris"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Pemphigus vulgaris",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "photodermatitis",
+    "condition_name": "Photodermatitis",
+    "model_class_labels": [
+      "Photodermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Photodermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "photodermatoses",
+    "condition_name": "Photodermatoses",
+    "model_class_labels": [
+      "Photodermatoses"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Photodermatoses",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "phytophotodermatitis",
+    "condition_name": "Phytophotodermatitis",
+    "model_class_labels": [
+      "Phytophotodermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Phytophotodermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pigmented-benign-keratosis",
+    "condition_name": "Pigmented Benign Keratosis",
+    "model_class_labels": [
+      "Pigmented Benign Keratosis"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Pigmented Benign Keratosis",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pilar-cyst",
+    "condition_name": "Pilar Cyst",
+    "model_class_labels": [
+      "Pilar Cyst"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Pilar Cyst",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pityriasis-alba",
+    "condition_name": "Pityriasis Alba",
+    "model_class_labels": [
+      "Pityriasis Alba"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Pityriasis Alba",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pityriasis-lichenoides-chronica",
+    "condition_name": "Pityriasis Lichenoides Chronica",
+    "model_class_labels": [
+      "Pityriasis Lichenoides Chronica"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Pityriasis Lichenoides Chronica",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pityriasis-rosea",
+    "condition_name": "Pityriasis Rosea",
+    "model_class_labels": [
+      "Pityriasis Rosea"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Pityriasis Rosea",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pityriasis-rubra-pilaris",
+    "condition_name": "Pityriasis Rubra Pilaris",
+    "model_class_labels": [
+      "Pityriasis Rubra Pilaris"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Pityriasis Rubra Pilaris",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "polymorphous-light-eruption",
+    "condition_name": "Polymorphous Light Eruption",
+    "model_class_labels": [
+      "Polymorphous Light Eruption"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Polymorphous Light Eruption",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "porokeratosis-actinic",
+    "condition_name": "Porokeratosis Actinic",
+    "model_class_labels": [
+      "Porokeratosis Actinic"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Porokeratosis Actinic",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "porokeratosis-of-mibelli",
+    "condition_name": "Porokeratosis of Mibelli",
+    "model_class_labels": [
+      "Porokeratosis of Mibelli"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Porokeratosis of Mibelli",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "porphyria",
+    "condition_name": "Porphyria",
+    "model_class_labels": [
+      "Porphyria"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Porphyria",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "post-inflammatory-hyperpigmentation",
+    "condition_name": "Post-Inflammatory hyperpigmentation",
+    "model_class_labels": [
+      "Post-Inflammatory hyperpigmentation"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Post-Inflammatory hyperpigmentation",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "post-inflammatory-hypopigmentation",
+    "condition_name": "Post-Inflammatory hypopigmentation",
+    "model_class_labels": [
+      "Post-Inflammatory hypopigmentation"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Post-Inflammatory hypopigmentation",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pressure-wounds",
+    "condition_name": "Pressure Wounds",
+    "model_class_labels": [
+      "Pressure Wounds"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Pressure Wounds",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "prurigo-nodularis",
+    "condition_name": "Prurigo Nodularis",
+    "model_class_labels": [
+      "Prurigo Nodularis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Prurigo Nodularis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "prurigo-simplex",
+    "condition_name": "Prurigo Simplex",
+    "model_class_labels": [
+      "Prurigo Simplex"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Prurigo Simplex",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pruritic-urticarial-papules",
+    "condition_name": "Pruritic Urticarial Papules",
+    "model_class_labels": [
+      "Pruritic Urticarial Papules"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Pruritic Urticarial Papules",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pruritic-dermatitis",
+    "condition_name": "Pruritic dermatitis",
+    "model_class_labels": [
+      "Pruritic dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Pruritic dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "psoriasis-vulgaris",
+    "condition_name": "Psoriasis Vulgaris",
+    "model_class_labels": [
+      "Psoriasis Vulgaris"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Psoriasis Vulgaris",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pustular-scabies",
+    "condition_name": "Pustular Scabies",
+    "model_class_labels": [
+      "Pustular Scabies"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Pustular Scabies",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pyoderma",
+    "condition_name": "Pyoderma",
+    "model_class_labels": [
+      "Pyoderma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Pyoderma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "scabies",
+    "condition_name": "Scabies",
+    "model_class_labels": [
+      "Scabies"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Scabies",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "scabies-infected",
+    "condition_name": "Scabies Infected",
+    "model_class_labels": [
+      "Scabies Infected"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Scabies Infected",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "scar-condition",
+    "condition_name": "Scar Condition",
+    "model_class_labels": [
+      "Scar Condition"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Scar Condition",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "scleroderma",
+    "condition_name": "Scleroderma",
+    "model_class_labels": [
+      "Scleroderma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Scleroderma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "scleromyxedema",
+    "condition_name": "Scleromyxedema",
+    "model_class_labels": [
+      "Scleromyxedema"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Scleromyxedema",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "scrotal-dermatitis",
+    "condition_name": "Scrotal Dermatitis",
+    "model_class_labels": [
+      "Scrotal Dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Scrotal Dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "sebaceous-cyst",
+    "condition_name": "Sebaceous Cyst",
+    "model_class_labels": [
+      "Sebaceous Cyst"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Sebaceous Cyst",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "seborrheic-dermatitis",
+    "condition_name": "Seborrheic Dermatitis",
+    "model_class_labels": [
+      "Seborrheic Dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Seborrheic Dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "seborrheic-keratosis",
+    "condition_name": "Seborrheic Keratosis",
+    "model_class_labels": [
+      "Seborrheic Keratosis"
+    ],
+    "common_symptoms": [
+      "Visible pigmented or non-healing skin lesion consistent with Seborrheic Keratosis",
+      "Possible asymmetry, irregular borders, color variation, or gradual size change",
+      "Occasional crusting, oozing, or bleeding with minor trauma"
+    ],
+    "warning_signs": [
+      "Rapid growth, bleeding, ulceration, or dark pigment spreading into surrounding skin",
+      "Non-healing sore lasting more than 4 weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "squamous-cell-carcinoma",
+    "condition_name": "Squamous Cell Carcinoma",
+    "model_class_labels": [
+      "Squamous Cell Carcinoma"
+    ],
+    "common_symptoms": [
+      "Firm red nodule, rough scaly patch, or crusted sore that may bleed"
+    ],
+    "warning_signs": [
+      "Rapidly growing tender lump or non-healing ulcer on sun-exposed skin"
+    ],
+    "questions": [
+      {
+        "id": "scc_firm_nodule",
+        "prompt": "Is there a firm red lump, rough scaly patch, or crusted sore on sun-exposed skin?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      },
+      {
+        "id": "scc_rapid_growth",
+        "prompt": "Is the lump growing rapidly, tender, or failing to heal?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      }
+    ],
+    "source_name": "AAD",
+    "source_url": "https://www.aad.org/public/diseases/skin-cancer/types/common/scc",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "steroid-induced-facies",
+    "condition_name": "Steroid Induced Facies",
+    "model_class_labels": [
+      "Steroid Induced Facies"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Steroid Induced Facies",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "steroid-modified-tinea",
+    "condition_name": "Steroid Modified Tinea",
+    "model_class_labels": [
+      "Steroid Modified Tinea"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Steroid Modified Tinea",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "surgical-wounds",
+    "condition_name": "Surgical Wounds",
+    "model_class_labels": [
+      "Surgical Wounds"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Surgical Wounds",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "sweat-dermatitis",
+    "condition_name": "Sweat Dermatitis",
+    "model_class_labels": [
+      "Sweat Dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Sweat Dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "syringoma",
+    "condition_name": "Syringoma",
+    "model_class_labels": [
+      "Syringoma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Syringoma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "textile-dermatitis",
+    "condition_name": "Textile Dermatitis",
+    "model_class_labels": [
+      "Textile Dermatitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Textile Dermatitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "tinea-ringworm",
+    "condition_name": "Tinea (Ringworm)",
+    "model_class_labels": [
+      "Tinea (Ringworm)"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Tinea (Ringworm)",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "tinea-capitis",
+    "condition_name": "Tinea Capitis",
+    "model_class_labels": [
+      "Tinea Capitis"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Tinea Capitis",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "tinea-corporis",
+    "condition_name": "Tinea Corporis",
+    "model_class_labels": [
+      "Tinea (Ringworm) + Tinea Corporis",
+      "Tinea Cruris",
+      "Tinea Faciei",
+      "Tinea Manuum",
+      "Tinea Pedis"
+    ],
+    "common_symptoms": [
+      "Itchy, circular or ring-shaped patch with a scaly raised edge",
+      "Central clearing as the ring expands"
+    ],
+    "warning_signs": [
+      "Spreading redness, pus, severe pain, or scalp involvement with hair loss"
+    ],
+    "questions": [
+      {
+        "id": "tinea_ring_edge",
+        "prompt": "Does the rash have an itchy, circular or ring-shaped raised scaly border?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "tinea_scalp_pus",
+        "prompt": "Is there spreading redness, pus, severe pain, or scalp involvement with hair loss?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": true
+      }
+    ],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics/tinea-corporis",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "tinea-versicolor",
+    "condition_name": "Tinea Versicolor",
+    "model_class_labels": [
+      "Tinea Versicolor"
+    ],
+    "common_symptoms": [
+      "Localized scaly, itchy, or discolored rash associated with Tinea Versicolor",
+      "Well-demarcated or expanding borders with possible central clearing"
+    ],
+    "warning_signs": [
+      "Spreading redness, warmth, pus, or severe pain suggesting secondary bacterial infection",
+      "Failure to improve or worsening despite basic hygiene"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "topical-steroid-damaged-face",
+    "condition_name": "Topical Steroid Damaged Face",
+    "model_class_labels": [
+      "Topical Steroid Damaged Face"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Topical Steroid Damaged Face",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "traction-alopecia",
+    "condition_name": "Traction alopecia",
+    "model_class_labels": [
+      "Traction alopecia"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Traction alopecia",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "trichoepithelioma",
+    "condition_name": "Trichoepithelioma",
+    "model_class_labels": [
+      "Trichoepithelioma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Trichoepithelioma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "truncal-acne",
+    "condition_name": "Truncal Acne",
+    "model_class_labels": [
+      "Truncal Acne"
+    ],
+    "common_symptoms": [
+      "Inflamed papules, pustules, nodules, or localized erythema typical of Truncal Acne",
+      "Tenderness, warmth, or mild itching in the affected follicles or skin area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, severe pain, fever, or fluctuant pus-filled swelling",
+      "Deep scarring or systemic symptoms"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "tuberous-sclerosis",
+    "condition_name": "Tuberous Sclerosis",
+    "model_class_labels": [
+      "Tuberous Sclerosis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Tuberous Sclerosis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "tungiasis",
+    "condition_name": "Tungiasis",
+    "model_class_labels": [
+      "Tungiasis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Tungiasis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "urticaria",
+    "condition_name": "Urticaria",
+    "model_class_labels": [
+      "Urticaria"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Urticaria",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "urticarial-vasculitis",
+    "condition_name": "Urticarial vasculitis",
+    "model_class_labels": [
+      "Urticarial vasculitis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Urticarial vasculitis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "varicella-zoster",
+    "condition_name": "Varicella Zoster",
+    "model_class_labels": [
+      "Varicella Zoster"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Varicella Zoster",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "vascular-lesion",
+    "condition_name": "Vascular Lesion",
+    "model_class_labels": [
+      "Vascular Lesion"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Vascular Lesion",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "vasculitis",
+    "condition_name": "Vasculitis",
+    "model_class_labels": [
+      "Vasculitis"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Vasculitis",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "venous-wounds",
+    "condition_name": "Venous Wounds",
+    "model_class_labels": [
+      "Venous Wounds"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Venous Wounds",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "vitiligo",
+    "condition_name": "Vitiligo",
+    "model_class_labels": [
+      "Vitiligo"
+    ],
+    "common_symptoms": [
+      "Smooth, well-defined white or depigmented patches of skin",
+      "Symmetrical distribution around hands, face, or body folds"
+    ],
+    "warning_signs": [
+      "Rapidly spreading depigmentation or associated thyroid/autoimmune symptoms"
+    ],
+    "questions": [
+      {
+        "id": "vitiligo_white_patches",
+        "prompt": "Are the patches smooth, well-defined, and completely lighter/white compared to surrounding skin?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      },
+      {
+        "id": "vitiligo_rapid_spread",
+        "prompt": "Are the depigmented patches spreading rapidly?",
+        "answer_type": "yes_no_unsure",
+        "options": [
+          "Yes",
+          "No",
+          "Not sure",
+          "Skip"
+        ],
+        "is_red_flag": false
+      }
+    ],
+    "source_name": "NHS",
+    "source_url": "https://www.nhs.uk/conditions/vitiligo/",
+    "review_status": "pending_clinical_review",
+    "last_reviewed": "2026-12-01"
+  },
+  {
+    "condition_slug": "wart",
+    "condition_name": "Wart",
+    "model_class_labels": [
+      "Wart"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with Wart",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "xerosis",
+    "condition_name": "Xerosis",
+    "model_class_labels": [
+      "Xerosis"
+    ],
+    "common_symptoms": [
+      "Dry, itchy, inflamed, or scaly plaques/patches characteristic of Xerosis",
+      "Possibleflare-ups triggered by irritants, allergens, stress, or weather changes"
+    ],
+    "warning_signs": [
+      "Widespread blistering, oozing, honey-colored crusts, or signs of secondary infection",
+      "Severe sleep-disrupting itch or systemic fever"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  },
+  {
+    "condition_slug": "pilomatricoma",
+    "condition_name": "pilomatricoma",
+    "model_class_labels": [
+      "pilomatricoma"
+    ],
+    "common_symptoms": [
+      "Localized skin changes, discoloration, or texture abnormality associated with pilomatricoma",
+      "Possible mild itching, dryness, or tenderness in the affected area"
+    ],
+    "warning_signs": [
+      "Rapidly spreading redness, warmth, pus, severe pain, or fever",
+      "Bleeding, ulceration, or persistent change over several weeks"
+    ],
+    "questions": [],
+    "source_name": "DermNet NZ",
+    "source_url": "https://dermnetnz.org/topics",
+    "review_status": "seeded",
+    "last_reviewed": "2026-12-18"
+  }
+]

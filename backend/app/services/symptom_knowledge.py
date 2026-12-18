@@ -5,6 +5,8 @@ are supported here. Unmapped `model_1` class labels are explicitly unsupported
 until reliable clinical knowledge is added and reviewed.
 """
 
+from pathlib import Path
+import json
 from typing import Any, Dict, List, Optional
 
 STANDARD_YNU_OPTIONS = ["Yes", "No", "Not sure", "Skip"]
@@ -381,12 +383,26 @@ CURATED_SYMPTOM_KNOWLEDGE: List[Dict[str, Any]] = [
 ]
 
 
+_SYMPTOM_JSON_PATH = Path(__file__).resolve().parent.parent / "data" / "skin_conditions_symptoms.json"
+
+
+def _load_symptom_knowledge() -> List[Dict[str, Any]]:
+    if _SYMPTOM_JSON_PATH.is_file():
+        try:
+            loaded = json.loads(_SYMPTOM_JSON_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded, list) and loaded:
+                return loaded
+        except Exception:
+            pass
+    return CURATED_SYMPTOM_KNOWLEDGE
+
+
 def _build_label_index() -> Dict[str, Dict[str, Any]]:
     index: Dict[str, Dict[str, Any]] = {}
-    for entry in CURATED_SYMPTOM_KNOWLEDGE:
+    for entry in _load_symptom_knowledge():
         index[entry["condition_name"].lower()] = entry
         index[entry["condition_slug"].lower()] = entry
-        for label in entry["model_class_labels"]:
+        for label in entry.get("model_class_labels", []):
             index[label.lower()] = entry
     return index
 
@@ -416,7 +432,15 @@ def get_symptom_knowledge_for_label(label: str) -> Optional[Dict[str, Any]]:
     key = (label or "").strip().lower()
     if not key:
         return None
-    return _LABEL_INDEX.get(key)
+    direct = _LABEL_INDEX.get(key)
+    if direct is not None:
+        return direct
+    if "+" in label:
+        for part in split_and_normalize_labels([label]):
+            found = _LABEL_INDEX.get(part.lower())
+            if found is not None:
+                return found
+    return None
 
 
 async def curate_questions_with_llm(

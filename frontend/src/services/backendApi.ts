@@ -206,7 +206,7 @@ export async function fetchConditionKnowledge(name?: string) {
 export async function fetchDiseaseSymptomQuestions(candidateLabels: string[]) {
   return apiFetch<SymptomQuestionsResponse>('/api/knowledge/symptom-questions', {
     method: 'POST',
-    body: JSON.stringify({ candidate_labels: candidateLabels.slice(0, 3) }),
+    body: JSON.stringify({ candidate_labels: candidateLabels.slice(0, 5) }),
   });
 }
 

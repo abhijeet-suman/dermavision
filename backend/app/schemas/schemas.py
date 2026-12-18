@@ -267,7 +267,7 @@ class ConditionSymptomQuestionsOut(BaseModel):
 
 
 class SymptomQuestionsRequest(BaseModel):
-    candidate_labels: List[str] = Field(..., min_length=1, max_length=3)
+    candidate_labels: List[str] = Field(..., min_length=1, max_length=5)
 
     @field_validator("candidate_labels")
     @classmethod

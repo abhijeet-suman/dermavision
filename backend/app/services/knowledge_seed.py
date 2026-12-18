@@ -1027,4 +1027,38 @@ def seed_medical_knowledge(db: Session) -> None:
                 )
                 db.add(remedy)
 
+    # Seed any additional conditions from skin_conditions_symptoms.json
+    from pathlib import Path
+    symptoms_json = Path(__file__).resolve().parent.parent / "data" / "skin_conditions_symptoms.json"
+    if symptoms_json.is_file():
+        try:
+            entries = json.loads(symptoms_json.read_text(encoding="utf-8"))
+            existing_slugs = {row[0] for row in db.query(DiseaseInformation.slug).all()}
+            for entry in entries:
+                slug = entry.get("condition_slug")
+                if not slug or slug in existing_slugs:
+                    continue
+                existing_slugs.add(slug)
+                name = entry.get("condition_name", slug)
+                db.add(
+                    DiseaseInformation(
+                        slug=slug,
+                        name=name,
+                        aliases_json=json.dumps(entry.get("model_class_labels", [name])),
+                        category="Dermatological Condition",
+                        overview=f"Clinical reference entry for {name}.",
+                        common_symptoms_json=json.dumps(entry.get("common_symptoms", [])),
+                        warning_signs_json=json.dumps(entry.get("warning_signs", [])),
+                        when_to_consult_json=json.dumps(["Consult a dermatologist if persistent, changing, or symptomatic."]),
+                        is_cancer_or_precancerous=any(
+                            k in name.lower() for k in ("melanoma", "carcinoma", "sarcoma", "cancer", "bowen", "paget", "keratosis")
+                        ),
+                        source_name=entry.get("source_name", "DermNet NZ"),
+                        source_url=entry.get("source_url", "https://dermnetnz.org/topics"),
+                        last_reviewed=entry.get("last_reviewed", "2026-12-18"),
+                    )
+                )
+        except Exception:
+            pass
+
     db.commit()
