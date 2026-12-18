@@ -9,7 +9,7 @@ import {
   Stethoscope,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { askKnowledgeAI, fetchAllKnowledge, fetchConditionKnowledge } from '../services/backendApi';
+import { fetchAllKnowledge, fetchConditionKnowledge, searchKnowledgeConditions } from '../services/backendApi';
 import { DiseaseKnowledge } from '../types/dermavision';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
 
@@ -20,28 +20,26 @@ export const TreatmentCare: React.FC = () => {
   const [showAllConditions, setShowAllConditions] = useState(false);
   const [activeDetail, setActiveDetail] = useState<DiseaseKnowledge | null>(null);
   const [loading, setLoading] = useState(true);
-  const [aiQuery, setAiQuery] = useState('');
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiResult, setAiResult] = useState<{
-    found: boolean;
-    llm_configured: boolean;
-    answer: string;
-    citations: Array<{ title: string; source_name: string; source_url: string }>;
-  } | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchResults, setSearchResults] = useState<DiseaseKnowledge[] | null>(null);
 
-  const handleAskAI = async (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!aiQuery.trim()) return;
-    setAiLoading(true);
-    setAiError(null);
+    if (!searchQuery.trim()) return;
+    setSearchLoading(true);
+    setSearchError(null);
     try {
-      const res = await askKnowledgeAI(aiQuery.trim(), 'treatment');
-      setAiResult(res);
+      const res = await searchKnowledgeConditions(searchQuery.trim(), 5);
+      setSearchResults(res);
+      if (res.length > 0) {
+        setActiveDetail(res[0]);
+      }
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Unable to retrieve treatment information.');
+      setSearchError(err instanceof Error ? err.message : 'Unable to search skin conditions.');
     } finally {
-      setAiLoading(false);
+      setSearchLoading(false);
     }
   };
 
@@ -76,39 +74,50 @@ export const TreatmentCare: React.FC = () => {
       />
 
       <section className="dv-card p-5 space-y-3">
-        <form onSubmit={handleAskAI} className="flex flex-col sm:flex-row gap-2.5">
+        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
             <Search className="h-4 w-4 text-charcoal-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              value={aiQuery}
-              onChange={(e) => setAiQuery(e.target.value)}
-              placeholder="Search any skin condition or ask a treatment question (e.g. eczema, acne)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search any skin condition (e.g. eczema, psoriasis, ringworm)..."
               className="dv-input pl-10"
             />
           </div>
-          <button type="submit" disabled={aiLoading || !aiQuery.trim()} className="dv-btn-primary text-xs sm:text-sm">
-            {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-            Search & Ask AI
+          <button type="submit" disabled={searchLoading || !searchQuery.trim()} className="dv-btn-primary text-xs sm:text-sm">
+            {searchLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+            Search
           </button>
         </form>
-        {aiError && <p className="text-xs text-red-700">{aiError}</p>}
-        {aiResult && (
-          <div className="rounded-xl border border-sage-200 bg-sage-50/50 p-4 space-y-2 text-xs text-charcoal-800">
-            <p className="whitespace-pre-line leading-relaxed">{aiResult.answer}</p>
-            {aiResult.citations.length > 0 && (
-              <div className="pt-2 border-t border-sage-200 flex flex-wrap gap-2">
-                {aiResult.citations.map((c, i) => (
-                  <a
-                    key={i}
-                    href={c.source_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-tealcare-700 underline"
-                  >
-                    {c.source_name} <ExternalLink className="h-3 w-3" />
-                  </a>
-                ))}
+        {searchError && <p className="text-xs text-red-700">{searchError}</p>}
+        {searchResults && (
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-charcoal-600">
+              {searchResults.length > 0
+                ? `Top ${searchResults.length} similar conditions:`
+                : 'No matching skin conditions found.'}
+            </p>
+            {searchResults.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {searchResults.map((item) => {
+                  const isActive = activeDetail?.slug === item.slug;
+                  return (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      onClick={() => setActiveDetail(item)}
+                      className={`text-left rounded-xl border p-3 transition-colors ${
+                        isActive
+                          ? 'border-sage-600 bg-sage-50'
+                          : 'border-warm-200 bg-warm-50/50 hover:border-sage-300'
+                      }`}
+                    >
+                      <p className="text-xs font-semibold text-charcoal-900">{item.name}</p>
+                      <p className="text-[11px] text-charcoal-500">{item.category}</p>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

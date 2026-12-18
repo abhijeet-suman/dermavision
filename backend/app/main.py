@@ -1,4 +1,3 @@
-import asyncio
 from contextlib import asynccontextmanager
 import logging
 
@@ -6,10 +5,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .core.config import settings
-from .core.database import Base, SessionLocal, engine
+from .core.database import Base, engine
 from .routers import assessments, auth, doctors, knowledge, reports, wounds
 from .services.skin_classifier_service import skin_classifier_service
-from .services.knowledge_seed import ensure_seeded, seed_medical_knowledge
 from .services.wound_seg_service import wound_seg_service
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -28,31 +26,12 @@ def init_db_tables() -> None:
 
 def init_db_and_seed() -> None:
     init_db_tables()
-    db = SessionLocal()
-    try:
-        seed_medical_knowledge(db)
-    finally:
-        db.close()
-
-
-def _seed_in_background() -> None:
-    db = SessionLocal()
-    try:
-        ensure_seeded(db)
-    except Exception:
-        logging.getLogger(__name__).exception("Background knowledge seeding failed")
-    finally:
-        db.close()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db_tables()
-    # Defer loading indian_skin_conditions.json until after app boot completes
-    bg_task = asyncio.create_task(asyncio.to_thread(_seed_in_background))
     yield
-    if not bg_task.done():
-        bg_task.cancel()
 
 
 app = FastAPI(

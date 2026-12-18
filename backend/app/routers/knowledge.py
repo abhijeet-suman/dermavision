@@ -1,11 +1,8 @@
-import json
 from typing import Optional
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy.orm import Session
 
-from ..core.database import get_db
 from ..core.security import get_current_user
-from ..models.db_models import DiseaseInformation, User
+from ..models.db_models import User
 from ..schemas.schemas import (
     AdaptiveStepRequest,
     AdaptiveStepResponse,
@@ -15,185 +12,141 @@ from ..schemas.schemas import (
     SymptomQuestionsResponse,
 )
 from ..services.adaptive_tree_service import run_adaptive_step_with_llm
-from ..services.knowledge_seed import ensure_seeded
 from ..services.symptom_knowledge import (
+    KNOWLEDGE_INDEX,
     curate_questions_with_llm,
     get_symptom_knowledge_for_label,
+    load_all_conditions,
     split_and_normalize_labels,
 )
 
 router = APIRouter(prefix="/api/knowledge", tags=["Treatment & Natural Remedies"])
 
+CLINICAL_DISCLAIMER = (
+    "Educational information only. Does not constitute a prescription, drug dosage, "
+    "or personalized medical treatment order. Consult a qualified clinician."
+)
 
-def serialize_disease(d: DiseaseInformation) -> dict:
-    t = d.treatment_info
-    all_rems = list(d.natural_remedies or [])
-    remedies_blocked = bool(all_rems) and all(not r.is_appropriate for r in all_rems)
-    safety_blocked = bool(d.is_cancer_or_precancerous) or remedies_blocked
+
+def serialize_kb_entry(entry: dict) -> dict:
+    tr = entry.get("treatments") or {}
+    urg = entry.get("urgency") or {}
+    red_flags = list(urg.get("red_flags") or entry.get("warning_signs") or [])
+    triage_window = str(urg.get("triage_window") or "").strip()
+    urgent_warnings = ([f"Triage window: {triage_window}"] if triage_window else []) + red_flags
+
+    raw_rems = [r for r in (entry.get("natural_remedies") or {}).get("remedies", []) if isinstance(r, dict) and r.get("name")]
+    remedies_blocked = bool(raw_rems) and all(not bool(r.get("is_appropriate", True)) for r in raw_rems)
+    is_cancer = bool(entry.get("is_cancer_or_precancerous", False))
+    safety_blocked = is_cancer or remedies_blocked
+
     return {
-        "id": d.id,
-        "slug": d.slug,
-        "name": d.name,
-        "aliases": json.loads(d.aliases_json or "[]"),
-        "category": d.category,
-        "overview": d.overview,
-        "common_symptoms": json.loads(d.common_symptoms_json or "[]"),
-        "warning_signs": json.loads(d.warning_signs_json or "[]"),
-        "when_to_consult": json.loads(d.when_to_consult_json or "[]"),
-        "is_cancer_or_precancerous": d.is_cancer_or_precancerous,
-        "source_name": d.source_name,
-        "source_url": d.source_url,
-        "last_reviewed": d.last_reviewed,
+        "id": 0,
+        "slug": entry["slug"],
+        "name": entry["name"],
+        "aliases": entry.get("aliases", []),
+        "category": entry["category"],
+        "overview": entry["overview"],
+        "common_symptoms": entry.get("common_symptoms", []),
+        "warning_signs": red_flags,
+        "when_to_consult": entry.get("when_to_consult", []),
+        "is_cancer_or_precancerous": is_cancer,
+        "source_name": entry["source_name"],
+        "source_url": entry["source_url"],
+        "last_reviewed": entry["last_reviewed"],
         "remedy_safety": {
             "safety_blocked": safety_blocked,
             "safety_level": (
                 "cancer_or_precancerous"
-                if d.is_cancer_or_precancerous
+                if is_cancer
                 else ("prompt_medical_evaluation" if safety_blocked else "supportive_care_available")
             ),
             "message": (
-                f"Home or natural remedies are NOT appropriate for {d.name}. "
+                f"Home or natural remedies are NOT appropriate for {entry['name']}. "
                 "Prompt evaluation by a qualified dermatologist is required."
                 if safety_blocked
                 else None
             ),
         },
         "treatment": {
-            "general_treatment_options": json.loads(t.general_treatment_options_json or "[]"),
-            "basic_skincare": json.loads(t.basic_skincare_json or "[]"),
-            "things_to_avoid": json.loads(t.things_to_avoid_json or "[]"),
-            "when_professional_needed": json.loads(t.when_professional_needed_json or "[]"),
-            "urgent_warnings": json.loads(t.urgent_warnings_json or "[]"),
-            "clinical_disclaimer": t.clinical_disclaimer,
-            "source_name": t.source_name,
-            "source_url": t.source_url,
-        }
-        if t
-        else None,
+            "general_treatment_options": tr.get("allopathic", []),
+            "basic_skincare": tr.get("skincare", []),
+            "things_to_avoid": tr.get("things_to_avoid", []),
+            "when_professional_needed": entry.get("when_to_consult", []),
+            "urgent_warnings": urgent_warnings,
+            "clinical_disclaimer": CLINICAL_DISCLAIMER,
+            "source_name": entry["source_name"],
+            "source_url": entry["source_url"],
+        },
         "remedies": []
-        if (remedies_blocked and not d.is_cancer_or_precancerous)
+        if (remedies_blocked and not is_cancer)
         else [
             {
-                "id": r.id,
-                "remedy_name": r.remedy_name,
-                "helps_with": r.helps_with,
-                "general_usage": r.general_usage,
-                "evidence_level": r.evidence_level,
-                "irritation_allergy_risks": r.irritation_allergy_risks,
-                "who_should_avoid": r.who_should_avoid,
-                "when_to_seek_medical_attention": r.when_to_seek_medical_attention,
-                "is_appropriate": r.is_appropriate,
-                "unavailable_reason": r.unavailable_reason,
-                "source_name": r.source_name,
-                "source_url": r.source_url,
+                "id": idx + 1,
+                "remedy_name": r["name"],
+                "helps_with": r.get("helps_with", "Supportive comfort alongside medical guidance."),
+                "general_usage": r.get("usage", "Use gently on intact skin only."),
+                "evidence_level": r.get("evidence_tier", "Supportive Care"),
+                "irritation_allergy_risks": r.get("irritation_allergy_risks", "Possible local contact sensitivity."),
+                "who_should_avoid": r.get("who_should_avoid", r.get("contraindications", "Individuals with known sensitivity or open wounds.")),
+                "when_to_seek_medical_attention": r.get("when_to_seek_medical_attention", "If symptoms worsen or fail to improve."),
+                "is_appropriate": bool(r.get("is_appropriate", True)),
+                "unavailable_reason": None if bool(r.get("is_appropriate", True)) else r.get("helps_with"),
+                "source_name": r.get("source_name", entry["source_name"]),
+                "source_url": r.get("source_url", entry["source_url"]),
             }
-            for r in all_rems
+            for idx, r in enumerate(raw_rems)
         ],
     }
 
 
 @router.get("/conditions")
-def list_conditions(db: Session = Depends(get_db)):
-    ensure_seeded(db)
-    rows = db.query(DiseaseInformation).order_by(DiseaseInformation.name.asc()).all()
-    return [serialize_disease(r) for r in rows]
+def list_conditions():
+    entries = sorted(load_all_conditions(), key=lambda c: c["name"].lower())
+    return [serialize_kb_entry(e) for e in entries]
 
 
 @router.get("/condition")
-def find_condition(name: Optional[str] = Query(None), db: Session = Depends(get_db)):
-    ensure_seeded(db)
-    rows = db.query(DiseaseInformation).all()
+def find_condition(name: Optional[str] = Query(None)):
+    entries = load_all_conditions()
     if not name:
-        return serialize_disease(rows[0]) if rows else None
+        return serialize_kb_entry(entries[0]) if entries else None
 
-    q = name.strip().lower()
-    for d in rows:
-        aliases = [a.lower() for a in json.loads(d.aliases_json or "[]")]
-        if d.slug == q or d.name.lower() == q or q in aliases:
-            return serialize_disease(d)
-    for d in rows:
-        aliases = [a.lower() for a in json.loads(d.aliases_json or "[]")]
-        if q in d.name.lower() or d.name.lower() in q or any(q in a or a in q for a in aliases):
-            return serialize_disease(d)
+    exact = get_symptom_knowledge_for_label(name)
+    if exact is not None:
+        return serialize_kb_entry(exact)
 
-    from ..services.rag_service import rag_service
+    fuzzy = KNOWLEDGE_INDEX.fuzzy_search(name, limit=1)
+    if fuzzy:
+        return serialize_kb_entry(fuzzy[0])
 
-    critical = rag_service._find_critical_condition(db, name or "")
-    if critical is not None:
-        return {
-            "id": 0,
-            "slug": "medical-evaluation-required",
-            "name": critical["name"],
-            "aliases": [],
-            "category": "Medical Evaluation Required",
-            "overview": critical.get("message") or "Medical evaluation is required.",
-            "common_symptoms": [],
-            "warning_signs": [critical.get("message") or "Seek professional medical evaluation."],
-            "when_to_consult": ["Consult a qualified healthcare professional."],
-            "is_cancer_or_precancerous": critical.get("safety_level") == "cancer_or_precancerous",
-            "source_name": "DermaVision Safety Policy",
-            "source_url": "",
-            "last_reviewed": "2026-12-14",
-            "remedy_safety": {
-                "safety_blocked": True,
-                "safety_level": critical.get("safety_level", "prompt_medical_evaluation"),
-                "message": critical.get("message"),
-            },
-            "treatment": None,
-            "remedies": [],
-        }
-
+    q = name.strip()
     return {
         "id": 0,
-        "slug": q.replace(" ", "-"),
-        "name": name,
+        "slug": q.lower().replace(" ", "-"),
+        "name": q,
         "category": "General Dermatology",
-        "overview": f"Condition-specific educational details for '{name}' are not stored locally. Please consult a qualified dermatologist for examination and verified care guidance.",
+        "overview": f"Condition-specific educational details for '{q}' were not found. Please consult a qualified dermatologist for examination.",
         "common_symptoms": [],
-        "warning_signs": ["Rapid growth, bleeding, oozing, fever, spreading redness, or severe pain"],
+        "warning_signs": ["Rapidly spreading redness, warmth, pus, severe pain, or fever"],
         "when_to_consult": ["Any persistent, changing, or symptomatic skin lesion"],
-        "is_cancer_or_precancerous": any(k in q for k in ("melanoma", "carcinoma", "keratosis", "cancer")),
-        "source_name": "DermNet NZ",
-        "source_url": "https://dermnetnz.org/topics",
-        "last_reviewed": "2026-12-01",
+        "is_cancer_or_precancerous": any(k in q.lower() for k in ("melanoma", "carcinoma", "keratosis", "cancer")),
+        "source_name": "Indian Dermatology KB",
+        "source_url": "https://stw.icmr.org.in/",
+        "last_reviewed": "2026-12-18",
         "treatment": None,
-        "remedies": [
-            {
-                "id": 0,
-                "remedy_name": "No Verified Home Remedy Available",
-                "helps_with": "Safety precaution",
-                "general_usage": "No reliable evidence-based home remedy entry exists for this condition.",
-                "evidence_level": "Not Available",
-                "irritation_allergy_risks": "Unverified DIY mixtures risk irritation or delayed care.",
-                "who_should_avoid": "Everyone — consult a qualified healthcare provider.",
-                "when_to_seek_medical_attention": "Promptly if persistent or worsening.",
-                "is_appropriate": False,
-                "unavailable_reason": f"No reliable curated home-care guidance is available for '{name}'. Please seek professional dermatological advice.",
-                "source_name": "DermNet NZ",
-                "source_url": "https://dermnetnz.org/topics",
-            }
-        ],
+        "remedies": [],
     }
 
 
-@router.post("/ask")
-async def ask_knowledge_ai(
-    payload: dict,
-    db: Session = Depends(get_db),
+@router.get("/search")
+def search_conditions(
+    q: str = Query(..., min_length=1),
+    limit: int = Query(5, ge=1, le=10),
 ):
-    from ..services.rag_service import rag_service
-
-    query = str(payload.get("query") or "").strip()
-    mode = str(payload.get("mode") or "treatment").strip().lower()
-    if not query:
-        return {
-            "found": False,
-            "llm_configured": rag_service.llm_configured,
-            "answer": "Please enter a skin condition or question.",
-            "citations": [],
-            "retrieved_chunks": [],
-        }
-    return await rag_service.answer_query(db=db, query=query, mode=mode)
+    """Fuzzy search returning top-N similar skin conditions directly from the in-memory JSON index."""
+    matches = KNOWLEDGE_INDEX.fuzzy_search(q, limit=limit)
+    return [serialize_kb_entry(m) for m in matches]
 
 
 @router.post("/symptom-questions", response_model=SymptomQuestionsResponse)
@@ -201,7 +154,7 @@ async def get_disease_symptom_questions(
     payload: SymptomQuestionsRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Return curated symptom questions for up to 3 candidate condition labels."""
+    """Return curated symptom questions for up to 5 candidate condition labels."""
     by_slug: dict[str, dict] = {}
     unsupported: list[str] = []
 

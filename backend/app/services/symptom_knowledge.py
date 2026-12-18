@@ -6,6 +6,7 @@ inverted indexes (symptoms, treatments, natural remedies, full-text) at startup.
 """
 
 from collections import defaultdict
+from difflib import SequenceMatcher
 import json
 from pathlib import Path
 import re
@@ -202,6 +203,45 @@ class SkinKnowledgeIndex:
                 scores[slug] += w
         ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]
         return [self.by_slug[slug] for slug, _ in ranked if slug in self.by_slug]
+
+    def fuzzy_search(self, query: str, limit: int = 5) -> List[Dict[str, Any]]:
+        """Return top-N similar conditions using fuzzy name/alias matching + inverted-index token overlap."""
+        self._ensure_loaded()
+        q = (query or "").strip().lower()
+        if not q:
+            return []
+
+        tokens = _tokenize(q)
+        token_scores: Dict[str, float] = defaultdict(float)
+        for tok in tokens:
+            for slug, w in self.fulltext_index.get(tok, {}).items():
+                token_scores[slug] += w
+
+        scored: List[tuple[float, Dict[str, Any]]] = []
+        for entry in self.conditions:
+            slug = entry["slug"]
+            name_low = entry["name"].lower()
+            candidates = [name_low, *(a.lower() for a in entry.get("aliases", []))]
+
+            best_sim = 0.0
+            for cand in candidates:
+                if cand == q:
+                    best_sim = 1.0
+                    break
+                if q in cand or cand in q:
+                    best_sim = max(best_sim, 0.88)
+                else:
+                    ratio = SequenceMatcher(None, q, cand).ratio()
+                    if ratio > best_sim:
+                        best_sim = ratio
+
+            tok_score = token_scores.get(slug, 0.0)
+            combined = best_sim * 10.0 + tok_score * 0.4
+            if best_sim >= 0.42 or tok_score > 0:
+                scored.append((combined, entry))
+
+        scored.sort(key=lambda item: (-item[0], item[1]["name"].lower()))
+        return [entry for _, entry in scored[:limit]]
 
 
 KNOWLEDGE_INDEX = SkinKnowledgeIndex()

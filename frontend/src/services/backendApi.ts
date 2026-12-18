@@ -271,21 +271,9 @@ export async function detectWoundScale(file: File, coinType: string) {
   });
 }
 
-export async function askKnowledgeAI(query: string, mode: 'treatment' | 'remedies' = 'treatment') {
-  return apiFetch<{
-    found: boolean;
-    llm_configured: boolean;
-    answer: string;
-    citations: Array<{
-      title: string;
-      source_name: string;
-      source_url: string;
-      last_reviewed?: string | null;
-    }>;
-  }>('/api/knowledge/ask', {
-    method: 'POST',
-    body: JSON.stringify({ query, mode }),
-  });
+export async function searchKnowledgeConditions(query: string, limit = 5) {
+  const qs = `?q=${encodeURIComponent(query)}&limit=${limit}`;
+  return apiFetch<DiseaseKnowledge[]>(`/api/knowledge/search${qs}`);
 }
 
 // Nearby Doctors
