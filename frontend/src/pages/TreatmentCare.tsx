@@ -17,6 +17,7 @@ export const TreatmentCare: React.FC = () => {
   const { selectedKnowledgeCondition, navigateSection } = useApp();
 
   const [conditions, setConditions] = useState<DiseaseKnowledge[]>([]);
+  const [showAllConditions, setShowAllConditions] = useState(false);
   const [activeDetail, setActiveDetail] = useState<DiseaseKnowledge | null>(null);
   const [loading, setLoading] = useState(true);
   const [aiQuery, setAiQuery] = useState('');
@@ -129,7 +130,7 @@ export const TreatmentCare: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {conditions.map((c) => {
+          {(showAllConditions ? conditions : conditions.slice(0, 10)).map((c) => {
             const active = activeDetail?.slug === c.slug;
             return (
               <button
@@ -146,6 +147,15 @@ export const TreatmentCare: React.FC = () => {
               </button>
             );
           })}
+          {conditions.length > 10 && (
+            <button
+              type="button"
+              onClick={() => setShowAllConditions((v) => !v)}
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium border border-sage-300 bg-sage-50 text-sage-800 hover:bg-sage-100 transition-colors"
+            >
+              {showAllConditions ? 'Show fewer' : `Show all (${conditions.length})`}
+            </button>
+          )}
         </div>
       </section>
 

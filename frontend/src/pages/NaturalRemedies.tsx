@@ -14,6 +14,7 @@ import { DiseaseKnowledge } from '../types/dermavision';
 export const NaturalRemedies: React.FC = () => {
   const { selectedKnowledgeCondition, navigateSection } = useApp();
   const [conditions, setConditions] = useState<DiseaseKnowledge[]>([]);
+  const [showAllConditions, setShowAllConditions] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -153,18 +154,7 @@ export const NaturalRemedies: React.FC = () => {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setSelectedSlug('all')}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-medium border ${
-            selectedSlug === 'all'
-              ? 'bg-sage-500 text-white border-sage-500'
-              : 'bg-white text-charcoal-700 border-warm-200 hover:bg-sage-50'
-          }`}
-        >
-          All Conditions
-        </button>
-        {conditions.map((c) => (
+        {(showAllConditions ? conditions : conditions.slice(0, 10)).map((c) => (
           <button
             key={c.slug}
             type="button"
@@ -178,6 +168,15 @@ export const NaturalRemedies: React.FC = () => {
             {c.name}
           </button>
         ))}
+        {conditions.length > 10 && (
+          <button
+            type="button"
+            onClick={() => setShowAllConditions((v) => !v)}
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium border border-sage-300 bg-sage-50 text-sage-800 hover:bg-sage-100 transition-colors"
+          >
+            {showAllConditions ? 'Show fewer' : `Show all (${conditions.length})`}
+          </button>
+        )}
       </div>
 
       <div className="space-y-6">
